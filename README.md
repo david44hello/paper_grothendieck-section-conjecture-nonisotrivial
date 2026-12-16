@@ -1,7 +1,8 @@
 # Grothendieck's Section Conjecture Holds for Non-Isotrivial Curves
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.18` (December 16, 2026)
+**Release:** `v1.18` (December 16, 2026)  
+**Preprint (Zenodo Concept DOI):** [10.5281/zenodo.25303974](https://doi.org/10.5281/zenodo.25303974) (`v1.18`: [10.5281/zenodo.25303975](https://doi.org/10.5281/zenodo.25303975))
 
 This repository contains the frozen manuscript (`v1.18`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Grothendieck's Section Conjecture Holds for Non-Isotrivial Curves*.
 
