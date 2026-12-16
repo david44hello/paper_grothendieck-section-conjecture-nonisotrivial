@@ -1,0 +1,1009 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,booktabs,array,graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage[hypertexnames=false,colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+
+\hypersetup{
+  pdftitle={Grothendieck's Section Conjecture Holds for Non-Isotrivial Curves},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Grothendieck's Section Conjecture for Non-Isotrivial Curves]{Grothendieck's Section Conjecture Holds\\ for Non-Isotrivial Curves}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14H30, 14G05; Secondary 11G30, 14F30, 14G22}
+\keywords{Grothendieck section conjecture, anabelian geometry, non-isotrivial curves, finitely generated fields, birational section conjecture, $p$-adic Hodge theory, Berkovich curves}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \begin{center}\vspace{0.4\baselineskip}
+  \footnotesize First version: December 16, 2026. This version: December 16, 2026.
+  \end{center}%
+}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+We prove Grothendieck's section conjecture for every smooth projective geometrically connected non-isotrivial curve of genus at least two over every finitely generated field of characteristic zero. For any such curve, we show that its rational points are in bijection with the conjugacy classes of continuous sections of its arithmetic \'etale fundamental group. We assume no birational lifting hypothesis, local point condition, rational base point, or finiteness of Tate--Shafarevich groups. Over all finitely generated fields of characteristic zero with positive transcendence degree, we also prove the birational section conjecture in every genus, constant curves included. To supply the local input for our global proofs, we include a self-contained proof of the $p$-adic section conjecture for odd primes $p$ from published results alone, following the disk-replacement strategy of an earlier unpublished manuscript. Elementary steps of the proofs are verified in Lean~4.\footnotemark[1]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{Lean's library does not yet contain \'etale fundamental groups, $p$-adic Hodge theory, or Berkovich curves, so Theorems~A, B, and~C themselves are not formalized; we verify selected elementary steps of their proofs in Sections~2--3, 5--9, and Appendices~A--F (the numerical bounds and the field-intersection step behind the separation by a varying quotient, the weight and local injectivity arguments, the perfectness and Baer-difference steps, the two-prime vanishing and the patching of Kummer classes, Sah's argument and the descent to a point section, and the valuation, genus, and annulus computations of the local argument) in Lean~4, with no assumption beyond their stated hypotheses, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v1.18/lean}}\setcounter{footnote}{1}
+
+\section{Introduction}
+
+In his 1983 letter to Gerd Faltings \cite{Gr}, Alexander Grothendieck proposed the section conjecture as a central problem of anabelian geometry. Suppose we have a smooth projective geometrically connected curve $X$ of genus $g \ge 2$ over a field $K$ finitely generated over $\mathbb{Q}$. The conjecture asks whether the arithmetic \'etale fundamental group determines $X(K)$ completely. Over the four decades since Grothendieck's letter, the conjecture has stood among the central open problems of anabelian geometry (featured on Wikipedia's \emph{List of unsolved problems in mathematics}), and there has been major work on it; see Stix's monograph \cite{St}, results on the $p$-adic case \cite{Ko,PS} and $p$-adic period maps \cite{BS}, and reductions from finitely generated fields to number fields under extra hypotheses \cite{Br,Sa16,ST}.
+
+Here we write $G_K$ for the absolute Galois group of a field $K$. Every curve we consider is smooth, projective, and geometrically connected; we fix geometric base points and suppress paths. For such a curve $X/K$, we work with the arithmetic \'etale exact sequence
+\begin{equation}\label{eq:exact-seq}
+1 \longrightarrow \Delta_X = \pi_1(X_{\bar{K}})
+  \longrightarrow \Pi_X = \pi_1(X) \longrightarrow G_K \longrightarrow 1.
+\end{equation}
+We write $\operatorname{Sec}(X/K)$ for the set of continuous splittings of \eqref{eq:exact-seq} up to $\Delta_X$-conjugacy. Every point of $X(K)$ gives a class in $\operatorname{Sec}(X/K)$. We call $X$ isotrivial when $X_{\bar{K}}$ comes by base change from a curve over $\overline{\mathbb{Q}}$, and non-isotrivial otherwise. Every curve over a number field is isotrivial. Theorem~A therefore lives in positive transcendence degree, where the moduli point of $X/K$ moves in at least one transcendental direction over $\mathbb{Q}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_status_comparison.pdf}
+\caption{Status of Grothendieck's section conjecture across local $p$-adic fields ($p$ odd), number fields ($\operatorname{trdeg}(K/\mathbb{Q})=0$), and finitely generated fields of positive transcendence degree ($\operatorname{trdeg}(K/\mathbb{Q})\ge 1$). Top panel~(a): previously known unconditional published results, where proper sections fail in general for $g \le 1$ (red), Koenigsmann's theorem~\cite{Ko} settles the birational $p$-adic case (pale green), non-isotrivial curves do not arise over number fields (white), and the remaining cases stay open in published literature (gray; Sa\"idi--Tyler~\cite{ST} reduce the birational case to number fields, and \cite{Local} states the local theorem at all primes). Bottom panel~(b): results proved here (bold green), settling the proper conjecture for all non-isotrivial curves of genus $g\ge 2$ (Theorem~A), the birational conjecture for all curves of every genus $g\ge 0$ when $\operatorname{trdeg}(K/\mathbb{Q})\ge 1$ (Theorem~B), and a self-contained odd-$p$ local proof following~\cite{Local} (Theorem~C).}
+\label{fig:before-after}
+\end{figure}
+
+\begin{theoremA}
+Let $K$ be a finitely generated field over $\mathbb{Q}$, and let $X/K$ be a smooth projective geometrically connected non-isotrivial curve of genus $g(X) \ge 2$. Then the natural map
+\begin{equation}\label{eq:sec-map}
+X(K) \longrightarrow \operatorname{Sec}(X/K)
+\end{equation}
+is bijective.
+\end{theoremA}
+
+\begin{theoremB}
+Let $K$ be a finitely generated field over $\mathbb{Q}$ of positive transcendence degree. For every smooth projective geometrically connected curve $X/K$ of any genus $g(X) \ge 0$, the image of every continuous section of $G_{K(X)} \to G_K$ stabilizes a prolongation of the discrete valuation at a unique point of $X(K)$.
+\end{theoremB}
+
+In Theorem~B, the conclusion is containment in a decomposition group. The image subgroup may admit nontrivial splittings against inertia, and we do not assert that the splitting at the point is unique. Neither Theorem~A nor Theorem~B settles the number field case, and Theorem~A does not treat proper \'etale sections of isotrivial curves. For earlier reductions from finitely generated fields to number fields, see Bresciani \cite[\S1]{Br}, Sa\"idi \cite{Sa16}, and Sa\"idi--Tyler \cite{ST}. By contrast, we draw the arithmetic input on sections directly from local fields, with no section conjecture over any number field and no finiteness assumption on Tate--Shafarevich groups.
+
+\begin{theoremC}
+Let $F$ be a finite extension of $\mathbb{Q}_p$ with $p$ odd, and let $X/F$ be a smooth projective geometrically connected curve of genus $g(X) \ge 2$. Then $X(F) \to \operatorname{Sec}(X/F)$ is bijective.
+\end{theoremC}
+
+In Figure~\ref{fig:before-after} and Table~\ref{tab:summary}, we compare prior unconditional published results with Theorems~A, B, and~C.
+
+\begin{table}[t]
+\centering
+\caption{Prior unconditional published results and the theorems proved here across the main regimes of Grothendieck's section conjecture in characteristic zero.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}p{3.85cm}>{\raggedright\arraybackslash}p{3.95cm}>{\raggedright\arraybackslash}p{3.85cm}@{}}
+\toprule
+Variant & Field $K$ & Previously known & This paper \\
+\midrule
+Proper ($g \le 1$) & Any $K$ & Fails in general & --- \\
+Proper, non-isotrivial ($g \ge 2$) & f.g.\ $K/\mathbb{Q}$, \mbox{$\operatorname{trdeg} \ge 1$} & Conditional reductions \cite{Br,Sa16} & \textbf{Proved (Theorem~A)} \\
+Proper, isotrivial ($g \ge 2$) & f.g.\ $K/\mathbb{Q}$, \mbox{$\operatorname{trdeg} \ge 0$} & Open & Open \\
+Birational (all $g \ge 0$) & f.g.\ $K/\mathbb{Q}$, \mbox{$\operatorname{trdeg} \ge 1$} & Reduced to number fields \cite{ST} & \textbf{Proved (Theorem~B)} \\
+Birational (all $g \ge 0$) & Number fields (\mbox{$\operatorname{trdeg}=0$}) & Open & Open \\
+Birational (all $g \ge 0$) & Local $F/\mathbb{Q}_p$ & Proved \cite{Ko} & --- \\
+Proper ($g \ge 2$) & Local $F/\mathbb{Q}_p$ ($p$ odd) & Stated for all $p$ \cite{Local} & \textbf{Proved (Theorem~C)}, after~\cite{Local} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We want to give clear credit for the local argument behind Theorem~C. The earlier unpublished manuscript \emph{The $p$-adic section conjecture} (6 October 2026) \cite{Local} states the local theorem at all primes, and we follow its strategy of completing the universal \'etale field and replacing ramification disks in two stages. We also borrow ideas from \cite{MT} (Mochizuki--Tsujimura \cite[\S\S1--2]{MT}) to build special-fibre components from cyclic covers, toric characters, and Artin--Schreier reduction. All we need for our local proof is a sequence of radii above each algebraic point, which we construct from the multiplicative formal summand of a Jacobian, an intervening irrational radius, and Tate uniformization. In Appendices~A--F, we prove every local step we need from published results alone. Since we restrict to odd primes, we use degree two in the first patching step. Nowhere in our proofs do we assume any result from \cite{Local} or \cite{MT}.
+
+\subsection*{Overview of the proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_proof_geometry.pdf}
+\caption{Geometric mechanisms of the global and local arguments. Top panel~(a): on the fibred surface $f : \mathcal{Y} \to B$, horizontal $p$-adic Hodge transport constrains split points $y_b$ over a good-reduction ball $U_{\mathrm{good}} \subset B(F)$ to an algebraic multisection $Z$; taking the Baer difference of two branches $y_1, y_2$ in the varying quotient $A = J(Y)/J_0$ cancels the unknown class $c_p$ identically and forces torsionness. Bottom panel~(b): around a branch point $b$ over $C_p$, two bounding Gauss points at depths $\rho_{N_1} < \rho_{N_2}$ whose lifts are positive-genus vertices of an \'etale cover $Z'$ force all preimages of the irrational-radius type-3 point $x_0$ ($v(t) = c_0 \notin \mathbb{Q}$) onto the stable skeleton of $Z'$, supplying analytic square roots on a collar $r_b < |t| < R_b$ and then arbitrary $m$-th roots via the Tate curve $E_Q$.}
+\label{fig:proof-geometry}
+\end{figure}
+
+Figure~\ref{fig:proof-geometry} illustrates the global and local geometry. We write $K = k(B)$ as the function field of a smooth curve $B$ over a constant field $k$ so that the moduli point of $X$ is nonconstant on $B$. At every $p$-adic field embedding with $p$ odd, Theorem~C turns the lifted global section into a local point $y_b$ on a cover. As $b$ ranges over a $p$-adic good-reduction ball $U_{\mathrm{good}} \subset B(F)$, the points $y_b$ form an uncountable set that is not yet algebraic, and the section $s$ still carries an unknown base cohomology class $c_p$ on $B$. We resolve this in three stages.
+
+In the first stage, we force the local split points onto an algebraic multisection via horizontal Hodge rigidity. We pass to a characteristic mod-$l$ \'etale cover $Y \to X$ with $l > 2g + 7$ whose Jacobian has a large varying quotient $A = J(Y)/J_0$ (Section~2). Using Xiao's bound \cite{Xi,BGN} and Manin--Mumford \cite{GH}, we prove in Lemma~\ref{lem:finite-pairs} that there are only finitely many pairs of distinct geometric points of $Y$ whose difference in $A$ is torsion. Spreading $Y$ and $A$ out over $B$, we obtain a fibred surface $f : \mathcal{Y} \to B$ and a single lisse $\mathbb{Q}_p$-extension $E$ that splits at every local point $y_b$. Using the horizontal $p$-adic Hodge transport of Betts--Stix \cite{BS} and the algebraic regular-singular comparison of Liu--Zhu \cite{LZ} and Diao--Lan--Liu--Zhu \cite{DLLZ}, we show that every split point in a good polydisk satisfies one analytic equation
+\[
+v \bmod F^0\mathscr{E} = 0
+\]
+(Section~3). We then cross to $\mathbb{C}$ via an abstract field isomorphism $\bar{F} \simeq \mathbb{C}$, under which we never move $p$-adic convergence; we transfer only the algebraic connections, the Zariski closure, and the formal Taylor arc. Over $\mathbb{C}$, we identify the fibre periods of the universal extension with rational Betti homology and prove an Ax--Schanuel-type frame bound (Section~4). When we apply that bound to our split arc, we see that the arc is not Zariski dense in $\mathcal{Y}$, so its Zariski closure $Z \subset \mathcal{Y}$ is a curve multisection (Section~5).
+
+In the second stage, we cancel $c_p$ by Baer differences so that we obtain a finite support set that is independent of $p$. A single branch of $Z$ still carries $c_p$ and has no obvious rational Betti structure. We therefore pass to a common finite \'etale base cover over which all branches of $Z$ split, take two distinct branches $y_1$ and $y_2$, and form the Baer difference of their pulled-back extensions. Both copies of $c_p$ cancel identically, and the difference is the pullback of the universal division torsor along $P_{12} = j(y_1) - j(y_2)$. Since the monodromy of this difference is rational and $F^0 \cap \overline{F^0} = 0$ on complex abelian homology, the translation radical is zero and $P_{12}$ is torsion. If $\deg(Z/B) > 1$, then Lemma~\ref{lem:finite-pairs} places every branch in a finite list that does not depend on $p$; if $\deg(Z/B) = 1$, then we invoke Grauert's geometric Mordell theorem \cite{Gr65,Sa}. In both cases, we obtain a finite Galois-stable set $\mathcal{S} \subset X(\bar{K})$ that is independent of $p$ and $F$ (Section~6).
+
+In the third stage, we isolate a $K$-rational point by two-prime Kummer tests and Sah descent. Finite support by itself is not enough, since on a pointed finite neighbourhood $C \to X$ one prime $r$ selects a candidate $z_r$ while different primes might a priori select different candidates. Using Hilbert irreducibility \cite{Se} and Chebotarev density inside good local balls, we test pairs of distinct primes $(r, u)$ at the same local points (Section~7). Once a single candidate $z$ works for both $r$ and $u$, we tie every prime to $z$. From Bogomolov's homothety theorem in Zarhin's form \cite{Za} and Sah's identity \eqref{eq:sah}, we deduce that the difference cocycle vanishes rationally at every prime. We then adjust primary torsion at finitely many primes to form an integral degree-one Picard class that descends to a $K$-point of $C$. By Tychonoff compactness across all pointed neighbourhoods, we assemble a point $x \in X(K)$ that realizes $s$ (Section~8).
+
+From Theorem~A, we obtain Theorem~B by dominating the moving genus-three hyperelliptic curve \eqref{eq:hyperelliptic} (Section~9). We give our self-contained proof of Theorem~C in Appendices~A--F, and we place three auxiliary global proofs in Appendix~G.
+
+Throughout, we follow the Galois category and exact sequence setup of \cite{SGA}. Since the geometric fundamental group does not change under extensions of algebraically closed fields of characteristic zero, we pull back \eqref{eq:exact-seq} along arbitrary ground-field extensions. We apply this pullback to embeddings into local fields with no density assumption on the image.
+
+\section{Separation by a varying quotient}
+
+In Section~6, we will prove that any two distinct branches of our algebraic split-point multisection $Z \subset \mathcal{Y}$ differ by a torsion point in the varying Jacobian quotient $A = J(Y)/J_0$. We therefore pass to a characteristic cover $Y \to X$ whose varying quotient $A$ is large enough that there are only finitely many pairs of distinct geometric points of $Y$ whose difference in $A$ is torsion (Lemma~\ref{lem:finite-pairs}). Combined with Grauert's theorem when $\deg(Z/B) = 1$, this finiteness allows us to make our support set $\mathcal{S}$ independent of $p$.
+
+\subsection{A curve base and a characteristic cover}
+
+Across Sections~2--8, we fix a representative $s$ of a section class in Theorem~A, and we construct our curve base as follows. First, we choose a nonconstant rational coordinate $t$ on the closure of the moduli point of $X$ over $\mathbb{Q}$ that is regular and transcendental at that point, and we extend $t$ to a transcendence basis $t, u_2, \dots, u_d$ of $K$. Letting $k$ be the relative algebraic closure of $\mathbb{Q}(u_2, \dots, u_d)$ in $K$, we write
+\[
+K = k(B)
+\]
+for a smooth geometrically connected curve $B$ over $k$, which we shrink freely whenever needed. If we pass to a finite extension of $K$, we replace $B$ by its normalization in the larger field, shrink again, and replace $k$ by its relative algebraic closure in the larger field; since such constant extensions are finite, we still have a nonconstant moduli coordinate $t$.
+
+With $g = g(X) \ge 2$, we choose a prime $l > 2g + 7$ and let $Y \to X$ be the geometric \'etale cover attached to the kernel $N_l$ of the mod-$l$ abelianization of $\Delta_X$. For its deck group $D = \Delta_X/N_l$ and genus $n = g(Y)$, we have
+\begin{equation}\label{eq:deck-genus}
+D = (\mathbb{Z}/l)^{2g}, \qquad n - 1 = l^{2g}(g - 1).
+\end{equation}
+Since $N_l$ is characteristic in $\Delta_X$, when we form $N_l \cdot s(G_K)$ we obtain an open subgroup of $\Pi_X$ whose intersection with $\Delta_X$ is $N_l$. Thus we obtain a geometrically connected model of $Y$ over $K$ carrying a lifted section. After passing to a finite extension $M/K$, we define all deck transformations of $Y/X$ over $M$ and choose a base point $y_0 \in Y(M)$. Even after further finite extensions, we continue to write $B$ and $k$ for the base curve and constant field, so we have $M = k(B)$. Moreover, we check that $Y$ is still non-isotrivial over $\bar{k}$. Indeed, if $Y$ became isomorphic over $\bar{M}$ to a curve over $\bar{k}$, then we could descend both the deck group $D$ and the quotient $X = Y/D$ over $\bar{k}$, since a fixed curve of genus at least two in characteristic zero has a finite \'etale automorphism scheme.
+
+Inside $J = \operatorname{Jac}(Y)$ over $\overline{k(B)}$, we let $J_0$ be the largest constant abelian subvariety relative to $\bar{k}$, namely the image of the $\overline{k(B)}/\bar{k}$-trace (the sum of the images of all homomorphisms from constant abelian varieties over $\bar{k}$). By complete reducibility and rigidity of homomorphisms, any abelian subvariety of a constant abelian variety descends over algebraically closed constants; images and finite sums of constant factors are therefore constant, so we have a maximal sum. By complete reducibility, we form the quotient
+\begin{equation}\label{eq:varying-quotient}
+A = J/J_0, \qquad a = \dim A, \qquad j : Y \longrightarrow A, \quad y \longmapsto [y - y_0] \bmod J_0.
+\end{equation}
+By construction, $A$ has no nonzero constant factor even up to isogeny. Passing to a finite extension of $M$, we define all maps in \eqref{eq:varying-quotient} and a constant model of $J_0$ over $M$. For every deck transformation $d \in D$, we note that $d$ preserves $J_0$ and induces a linear automorphism of $A$, and on $j$ we have equivariance up to translation by $j(d(y_0))$.
+
+\begin{lemma}\label{lem:trace-zero-persists}
+The quotient $A$ has no nonzero constant abelian factor after arbitrary extensions of algebraically closed constant fields and arbitrary finite covers of the base curve $B$.
+\end{lemma}
+
+In Appendix~G, we prove Lemma~\ref{lem:trace-zero-persists} by spreading out; see \cite[\S\S6--7]{Co} for the trace and finite generation.
+
+\subsection{Lower bound on the varying dimension}
+
+Embedding the constant field into $\mathbb{C}$, we choose over the smooth projective completion of the finite base change where $J_0$ is defined a relatively minimal smooth projective fibred surface $\Sigma \to \bar{B}$ with generic fibre $Y$, which we obtain from a projective model by resolving singularities and contracting vertical $(-1)$-curves; its moduli map is nonconstant. Dualizing $J_0 \hookrightarrow J$ and composing with a polarization, we obtain a quotient of $J$ that is isogenous to $J_0$ and in which differences of points of $Y$ generate the constant abelian variety. Resolving this rational map on $\Sigma$ if needed, we pull back $\dim J_0$ linearly independent invariant one-forms from that constant abelian variety. By the Jacobian description of differentials, we keep linear independence on a general fibre. Since pullbacks from the base curve $\bar{B}$ vanish on every fibre and blowing up leaves the irregularity $q(\Sigma)$ unchanged, we have $q_f \ge \dim J_0$ for the relative irregularity $q_f = q(\Sigma) - g(\bar{B})$. By Xiao's inequality for non-isotrivial fibrations \cite{Xi} (recalled in \cite[p.~298, (2)]{BGN}), we have
+\begin{equation}\label{eq:xiao}
+\dim J_0 \le q_f = q(\Sigma) - g(\bar{B})
+\le \frac{5n + 1}{6},
+\qquad a \ge \frac{n - 1}{6}.
+\end{equation}
+Since $l > 2g + 7 \ge 11$ and $g \ge 2$, we obtain
+\begin{equation}\label{eq:n-lower}
+n - 1 = l^{2g}(g - 1) \ge 11^4 > 264,
+\qquad \frac{n - 1}{(n - 1)/6 - 11} < 8,
+\end{equation}
+where the denominator is strictly positive.
+
+\subsection{Birationality after small quotients}
+
+To bound the off-diagonal pairs $(y, z)$ for which $j(y) - j(z)$ is torsion, we use Manin--Mumford to cover all torsion points of $j(Y) - j(Y) \subset A$ by finitely many torsion cosets $\tau + U^0$ of dimension at most two. Forming the possibly disconnected subgroup $U = U^0 + \langle \tau \rangle$, we collapse both points of any such pair to the same point of $A/U$. Thus we reduce finiteness to showing that $Y \to A/U$ is birational onto its image.
+
+\begin{proposition}\label{prop:birational-small-quotient}
+Work over an algebraically closed overfield of $M$. For every closed algebraic subgroup $U \subset A$ of dimension at most two, including disconnected subgroups, the composite morphism $Y \to A/U$ is birational onto its image.
+\end{proposition}
+
+\begin{proof}
+We write $L$ for the function field of $Y$ and $K_U \subset L$ for the function field of the image of $Y$ in $A/U$. Since a translate in $A$ has the same function field, we identify the subfields $d(K_U) \subset L$ for $d \in D$ with the function fields of the images of $Y$ in $A/(dU)$. For any $r \le 5$ elements $d_1, \dots, d_r \in D$ (in fact $r \le 3$ is enough), we set $U_\Sigma = \sum_{i=1}^r d_i U \subset A$. By properness, $U_\Sigma$ is a closed subgroup of $A$ of dimension at most $2r$, and inside $\bigcap_{i=1}^r d_i(K_U)$ we find the function field of the image $C_{U_\Sigma}$ of $Y$ in $A/U_\Sigma$. Since $j(Y)$ generates $A$ by differences and
+\[
+a - 2r \ge \frac{n - 1}{6} - 10 > 0,
+\]
+we find that $Y \to A/U_\Sigma$ is nonconstant, so $C_{U_\Sigma}$ is a curve whose Jacobian surjects onto $A/U_\Sigma$. Thus the normalization of $C_{U_\Sigma}$ has genus at least $a - 2r$. Applying Hurwitz together with \eqref{eq:xiao} and \eqref{eq:n-lower}, we bound the degree of $L$ over $\bigcap_{i=1}^r d_i(K_U)$ by
+\begin{equation}\label{eq:deg-bound-8}
+\frac{n - 1}{a - 2r - 1} \le \frac{n - 1}{(n - 1)/6 - 11} < 8.
+\end{equation}
+
+Starting from $L$, we intersect with one $D$-translate of $K_U$ at a time and adjoin a translate only when it strictly shrinks the current intersection. Every strict step multiplies the field index by at least $2$; if we took three strict steps, we would have index at least $8$, contrary to \eqref{eq:deg-bound-8}. We can therefore take at most two strict steps. Thus we deduce that the full intersection
+\[
+I = \bigcap_{d \in D} d(K_U)
+\]
+is already an intersection of at most two translates (or $I = L$ if none is needed). Hence we have $[L : I] < 8$, and we never need a bound that involves all $|D|$ kernels simultaneously.
+
+For the smooth projective curve $V$ with function field $I$, we put $h = g(V)$. Since $I$ is $D$-invariant, $D$ acts on $V$, for which we check that this action is faithful: if an element of order $l$ acted trivially on $V$, then we would have $[L : I] \ge l > 11$, contrary to $[L : I] < 8$. Writing $b = g(V/D)$ and letting $s_0$ be the number of branch points of $V \to V/D$, we note that every nontrivial inertia subgroup has order $l$. Descending the finite data to $\mathbb{C}$ and invoking complex comparison, we have $2b$ handle generators and $s_0$ puncture generators for the punctured base whose sum vanishes in the abelianization. Since $V$ is connected, by Hurwitz we obtain
+\begin{equation}\label{eq:hurwitz-V}
+2b + \max(0, s_0 - 1) \ge 2g,
+\qquad
+2h - 2 = |D|\bigl(2b - 2 + s_0(1 - 1/l)\bigr).
+\end{equation}
+In two cases, we bound the parenthetical factor in \eqref{eq:hurwitz-V}:
+\begin{enumerate}
+\item If $b \ge g$, then we have $2b - 2 + s_0(1 - 1/l) \ge 2g - 2$, with equality only when $b = g$ and $s_0 = 0$.
+\item If $b < g$, then $s_0 = 0$ is impossible. Hence we have $s_0 \ge 2g + 1 - 2b$. Substituting this bound into \eqref{eq:hurwitz-V}, we find
+\[
+2b - 2 + s_0(1 - 1/l) \ge 2g - 1 - \frac{2g + 1 - 2b}{l} > 2g - 2,
+\]
+which holds even when $b = 0$ since $l > 2g + 7$.
+\end{enumerate}
+In both cases, from \eqref{eq:deck-genus} we read off $h \ge n$. Applying Hurwitz to $Y \to V$, we conclude that $[L : I] = 1$, hence $I = L$ (even in the unramified equality case), and therefore $K_U = L$.
+\end{proof}
+
+\begin{lemma}[Finiteness of torsion-difference pairs]\label{lem:finite-pairs}
+There are only finitely many ordered pairs of distinct geometric points $(y, z)$ of $Y$ such that $j(y) - j(z)$ is torsion in $A$.
+\end{lemma}
+
+\begin{proof}
+Under $(y, z) \mapsto j(y) - j(z)$, we note that the image of $Y \times Y \to A$ is closed and has dimension at most two. By Raynaud's theorem on the Manin--Mumford conjecture (in the form of \cite[Theorem~3.2]{GH} over a point), we cover all torsion points in this difference image by finitely many cosets $\tau + U^0$ inside the image, where $\tau$ is torsion and $U^0 \subset A$ is an abelian subvariety. For each coset, we set
+\[
+U = U^0 + \langle \tau \rangle \subset A,
+\]
+which is a closed algebraic subgroup of dimension at most two. Whenever $j(y) - j(z) \in \tau + U^0$, we observe that $y$ and $z$ map to the same point of $A/U$. By Proposition~\ref{prop:birational-small-quotient}, we know that $Y \to A/U$ is nonconstant and birational onto its image, so it is the normalization of its image, hence finite everywhere and an isomorphism off finitely many points. From each coset, we therefore obtain only finitely many off-diagonal pairs $(y, z)$. Over any algebraically closed extension of $\bar{M}$, we keep the exact same finite list, since every torsion value already lies over $\bar{M}$ and for each such value the off-diagonal solution scheme over $\bar{M}$ is of finite type with finitely many geometric points.
+\end{proof}
+
+\section{The extension on the surface}
+
+To link the lifted Galois section on $Y$ to $p$-adic Hodge theory on a fibred surface $f : \mathcal{Y} \to B$, we pull back the universal Kummer extension along $j$ and subtract the base cohomology class $c_p$. We thus obtain a single lisse $\mathbb{Q}_p$-extension $E$ on $\mathcal{Y}$ that splits at every local section point $y_b$ from Theorem~C. Using horizontal $p$-adic Hodge transport \cite{BS} and algebraic regular-singular comparison \cite{LZ,DLLZ}, we prove that all split points in a good polydisk satisfy one analytic equation \eqref{eq:horiz-eq}.
+
+After shrinking $B$, we spread $Y$ and $A$ to a smooth proper relative curve $f : \mathcal{Y} \to B$ and an abelian scheme $\mathcal{A} \to B$ with generic fibres $Y$ and $A$, and we extend $j$ from \eqref{eq:varying-quotient} to $\mathcal{Y} \to \mathcal{A}$. Throughout this section, we reserve $p$ for a residue characteristic and set
+\[
+H_{\mathbb{Z}_p} = T_p\mathcal{A}, \qquad H = H_{\mathbb{Z}_p} \otimes \mathbb{Q}_p
+\]
+on $B$. Any section of an abelian scheme carries a Kummer cohomology class from the inverse system of its $p^m$-division torsors. Taking the diagonal section of $\mathcal{A}$ over $\mathcal{A}$, we obtain the universal Kummer class on $\mathcal{A}$ with coefficients pulled back from $B$. Its restriction along the zero section is split by zero, and adding points adds classes by adding division points. Throughout, we fix the cocycle convention in which a path sends a chosen division point to that point plus the cocycle.
+
+Pulling the universal class back along $j$ on the generic fibre and then along the lifted Galois section of $Y$, we obtain a class
+\begin{equation}\label{eq:base-class}
+c_p \in H^1(G_M, T_p A),
+\end{equation}
+which we compute via continuous cocycles modulo coboundaries.
+
+\begin{lemma}\label{lem:cp-unramified}
+The class $c_p$ in \eqref{eq:base-class} factors through $H^1(\pi_1(B), H_{\mathbb{Z}_p})$.
+\end{lemma}
+
+\begin{proof}
+At any closed point of $B$, inertia acts trivially on $T_p A$ since $\mathcal{A}$ has good reduction along the characteristic-zero base $B$. Restricting a cocycle for $c_p$ to inertia, we obtain a residue-Galois-equivariant homomorphism that factors through $\mathbb{Z}_p(1)$ by tame inertia in residue characteristic zero. We claim that this homomorphism is zero. Since the residue field of the closed point is finitely generated over $\mathbb{Q}$, we spread the residue abelian variety over a smooth arithmetic model with $p$ inverted. Both $\mathbb{Z}_p(1)$ and the Tate module are unramified there. Equivariance therefore descends to the fundamental group of the model and holds on a closed finite-field fibre of cardinality $q$. On that fibre, by Weil's theorem, arithmetic Frobenius has eigenvalues of absolute value $q$ on $\mathbb{Z}_p(1)$ (weight two) and $q^{1/2}$ on the Tate module (weight one). No nonzero Frobenius-equivariant homomorphism exists. Since the kernel of $G_M \to \pi_1(B)$ is topologically normally generated by the inertia subgroups (as we check in each finite quotient), we conclude that $c_p$ factors through $\pi_1(B)$.
+\end{proof}
+
+On the smooth surface $\mathcal{Y}$, we form the lisse $\mathbb{Q}_p$-extension
+\begin{equation}\label{eq:surface-ext}
+0 \longrightarrow f^* H \longrightarrow E \longrightarrow \mathbb{Q}_p \longrightarrow 0,
+\qquad [E] = \kappa(j) - f^* c_p,
+\end{equation}
+which admits a lisse $\mathbb{Z}_p$-lattice. Given an embedding $k \hookrightarrow F$ into a finite extension $F/\mathbb{Q}_p$ with $p$ odd and a point $b \in B(F)$ inducing a field embedding $M \hookrightarrow F$, from Theorem~C we obtain a rational point $y_b \in \mathcal{Y}_b(F)$ realizing the induced local section. At $y_b$, both $\kappa(j)$ and $f^* c_p$ evaluate to the Kummer class of $j(y_b)$. Thus \eqref{eq:surface-ext} splits at $y_b$. Notice that we use only pullback along a field embedding and never specialize the nonabelian section to a closed fibre of $B$.
+
+\begin{lemma}[Injectivity of the section and Kummer maps]\label{lem:injectivity}
+Let $C$ be a smooth projective geometrically connected curve of genus $g(C) \ge 1$ over a field $K_1$ which is either finitely generated over $\mathbb{Q}$ or a finite extension of $\mathbb{Q}_p$. Then the simultaneous Kummer map on $\operatorname{Jac}(C)(K_1)$ is injective, and the natural map $C(K_1) \to \operatorname{Sec}(C/K_1)$ is injective.
+\end{lemma}
+
+\begin{proof}
+For any two points $x_1, x_2 \in C(K_1)$, we use the Abel map based at $x_1$ to send the difference of their section classes to the simultaneous Kummer class of $[x_2 - x_1]$ in $\operatorname{Jac}(C)(K_1)$. If the section classes agree, then we have $[x_2 - x_1] \in m\operatorname{Jac}(C)(K_1)$ for every integer $m \ge 1$. When $K_1$ is finitely generated over $\mathbb{Q}$, by \cite[Corollary~7.2]{Co} we know that $\operatorname{Jac}(C)(K_1)$ is finitely generated, so its divisible subgroup is zero. When $K_1/\mathbb{Q}_p$ is finite, $\operatorname{Jac}(C)(K_1)$ is compact by properness and contains an open subgroup $U_0$ that is isomorphic via the formal logarithm to a finite free $\mathbb{Z}_p$-module. Setting $d = [\operatorname{Jac}(C)(K_1) : U_0]$, from membership in $d p^i \operatorname{Jac}(C)(K_1)$ we deduce that $[x_2 - x_1] \in p^i U_0$ for every $i \ge 0$. Thus $[x_2 - x_1] = 0$. Since $g(C) \ge 1$, the Abel map is injective (a degree-one function forces $g(C) = 0$), and hence we obtain $x_1 = x_2$. Notice that we use the full set of primes, including the residue characteristic.
+\end{proof}
+
+\subsection{From splitting to a horizontal equation}
+
+We now derive the analytic equation \eqref{eq:horiz-eq}. Good reduction rules out nonzero Frobenius-fixed vectors in $f^* H$. Any splitting of \eqref{eq:surface-ext} at a local point therefore picks out the unique Frobenius-fixed lift of $1$ in $D_{\mathrm{pst}}$, and Betts--Stix horizontal transport carries that lift across a small polydisk.
+
+We fix an embedding $k \hookrightarrow F$ into a finite extension $F/\mathbb{Q}_p$ with $p$ odd, and we fix a nonempty open ball $U_{\mathrm{good}} \subset B(F)$ of base points $b$ at which $\mathcal{A}_b$ has good reduction over $F$. After shrinking $U_{\mathrm{good}}$ if needed, we assume that $U_{\mathrm{good}}$ carries an \'etale coordinate. Since $k$ is countable, all but countably many points of $U_{\mathrm{good}}$ induce field embeddings $M \hookrightarrow F$. For odd $p$, there is therefore at least one split point of \eqref{eq:surface-ext} in $\mathcal{Y}_F^{\mathrm{an}}$.
+
+Since $f^* H$ is dual to the first cohomology of an abelian variety, it is de Rham. Both $B$ over $k$ and $Y$ over $M$ are geometrically connected; hence $\mathcal{Y}_F^{\mathrm{an}}$ is geometrically connected. Applying Liu--Zhu \cite[Theorem~1.3, p.~2, and Theorem~3.9(iii)--(iv)]{LZ}, we deduce that $E$ is de Rham on all of $\mathcal{Y}_F^{\mathrm{an}}$. Pulling \eqref{eq:surface-ext} back along $y_0$, we find that $c_p$ is de Rham as well; splitting along the zero section shows the same for the universal Kummer extension on $\mathcal{A}_F$.
+
+We write $\mathscr{E}$ and $\mathscr{H}$ for the associated algebraic filtered connections, and we suppress pullbacks from the notation. We use three properties from $p$-adic Riemann--Hilbert comparison.
+\begin{enumerate}
+\item By \cite[Theorem~1.1]{DLLZ}, $\mathscr{E}$ and $\mathscr{H}$ are algebraic and regular singular, so we can pull them back along any morphism from a smooth algebraic variety. From \cite[Theorem~3.9(ii)--(v)]{LZ} we obtain analytic pullback, and from the proof of \cite[Lemma~4.1.2]{DLLZ} we obtain algebraization. On a boundary resolution, we keep rational exponents under pullback, since at a normal crossing the new residues have eigenvalues that are integral sums of commuting residues. By full faithfulness, we deduce that the comparison is algebraic. We check subbundle preservation analytically. For \eqref{eq:surface-ext}, as well as for sums and differences of extensions, we obtain exactness and strictness on classical fibres by exact filtered de Rham comparison, hence on bundles, and over every finite extension of $F$.
+\item On every classical fibre, we have $\dim F^0\mathscr{H} = a$ in rank $2a$ by smooth proper comparison \cite[Theorem~3.12 applied to the unit, and \S3.4]{BS}. The quotient of $\mathscr{E}$ is the trivial filtered line. By \cite[(1.2) in degree zero]{DLLZ}, for any de Rham local system on a smooth algebraic variety over a finite extension of $F$, we match the dimension of algebraic horizontal sections with that of geometric \'etale invariants. We never assume that the complex monodromy of an arbitrary de Rham local system agrees with its \'etale representation.
+\item Around a split point $y_c$, we choose a full basis of analytic horizontal sections on a small closed coordinate polydisk. In centred coordinates $x$, we build the horizontal Taylor projector from the commuting covariant derivatives by summing iterated derivatives of a frame times $(-x)^\nu/\nu!$. On a smaller closed polydisk, the derivatives and connection matrices are bounded, and the factorial denominators grow at most exponentially. After shrinking, we obtain a convergent series killed by each covariant derivative that agrees with our basis at $y_c$. By \cite[Theorem~3.22 and Corollary~3.26]{BS}, we compare this transport after scalar extension with the unfiltered $(\varphi, N, G_F)$-modules $D_{\mathrm{pst}}$ at rational points via
+\begin{equation}\label{eq:bs-transport}
+T_{y_c,y} := \rho_y \circ \rho_{y_c}^{-1}.
+\end{equation}
+From functoriality of $\rho_y$ in \cite[Corollary~3.26]{BS}, we obtain naturality for $f^* H$ and $\mathbb{Q}_p$. By the uniqueness clause of \cite[Theorem~3.22]{BS} for the unit pair, we also have $T_{y_c,y} = \mathrm{id}$ on $D_{\mathrm{pst}}(\mathbb{Q}_p) = \mathbb{Q}_p^{\mathrm{nr}}$. Shrinking the polydisk further, we arrange that its rational points project into $U_{\mathrm{good}}$.
+\end{enumerate}
+
+At the centre $y_c$ of the polydisk, from the splitting of \eqref{eq:surface-ext} we obtain a lift of $1$ that is fixed by $\varphi$ on $D_{\mathrm{pst}}$ and lies in $F^0$ after de Rham comparison. We claim that this $\varphi$-fixed lift is unique at every rational point $y$ of the polydisk. By good reduction and \cite[Theorem~1.1(i)]{BMS}, $f^* H$ is crystalline with crystalline module dual to the first crystalline cohomology of the special fibre. We invoke crystallinity only for $f^* H$, since $E_y$ need not be crystalline when $y$ is not split. Over any finite residue extension, $\mathrm{Frob} - 1$ is an isogeny of the special abelian variety, so by additivity we find that it is invertible on rational first cohomology. To form $D_{\mathrm{pst}}$, we tensor the crystalline module with $\mathbb{Q}_p^{\mathrm{nr}}$, which is the union of the finite unramified extensions \cite[\S2]{BS}. Write $F_0$ for the maximal unramified subfield of $F$, with residue cardinality $p^f$. Over an unramified extension $F'_0/F_0$ of degree $m$, we find that $\varphi^{mf}$ is $F'_0$-linear and is the base change of the crystalline Frobenius power on the dual cohomology of the special fibre, where every eigenvalue has nonzero Weil weight. Any $\varphi$-fixed vector in $D_{\mathrm{pst}}(f^* H)$ lies over some $F'_0$. None exists.
+
+For the horizontal continuation $v$ of the de Rham lift, $v$ therefore agrees with the splitting lift at every split rational point of the polydisk. At every such point, we have
+\begin{equation}\label{eq:horiz-eq}
+v \bmod F^0\mathscr{E} = 0.
+\end{equation}
+We note that we used no continuity in the choice of split points or splittings.
+
+\section{Fibre periods and horizontal frames}
+
+To turn the analytic equation \eqref{eq:horiz-eq} into a global algebraic constraint, we pass from $\bar{F}$ to $\mathbb{C}$ via an abstract field isomorphism $\bar{F} \simeq \mathbb{C}$. We never move $p$-adic convergence across this map; instead, in Section~5 we first take the algebraic Zariski closure $Z$ of a $p$-adic split arc over $\bar{F}$, and we then transfer only the algebraic filtered connections, $Z$, and the formal Taylor series of the arc. In this section, we establish the two complex inputs that we need in Sections~5--6: we match the universal Kummer periods with rational Betti homology (Proposition~\ref{prop:fibre-periods}), and we state an Ax--Schanuel-type dimension bound for horizontal frame arcs (Proposition~\ref{prop:dim-estimate}) that rules out $Z = \mathcal{Y}$.
+
+\subsection{A rational structure from division}
+
+We fix an abstract field isomorphism $\bar{F} \simeq \mathbb{C}$, which exists by algebraic closedness, characteristic zero, and equality of transcendence degrees. We write $\mathscr{U}$ for the algebraic filtered connection attached to the universal Kummer extension on $\mathcal{A}_F$. Over the complex base curve, we set
+\[
+\mathbb{V}_b = H_1(\mathcal{A}_b(\mathbb{C}), \mathbb{Q})
+\]
+with its weight $-1$ Hodge structure, and we denote by $\mathbb{H}$ the complex horizontal local system of $\mathscr{H}$.
+
+\begin{proposition}\label{prop:fibre-periods}
+The fibre periods of $\mathscr{U}$ define a horizontal isomorphism of complex local systems
+\begin{equation}\label{eq:period-iso}
+T : \mathbb{V} \otimes_{\mathbb{Q}} \mathbb{C} \xrightarrow{\ \sim\ } \mathbb{H},
+\qquad T_b(F^0 \mathbb{V}_{b,\mathbb{C}}) = F^0 \mathscr{H}_b,
+\end{equation}
+where filtrations are taken pointwise.
+\end{proposition}
+
+\begin{proof}
+On each complex fibre $\mathcal{A}_b(\mathbb{C})$, we choose a lift of $1$ in the fibre of $\mathscr{U}$. When we parallel-transport around a loop in $\mathcal{A}_b(\mathbb{C})$, that lift shifts by a vector in $\mathbb{H}_b$ independent of our choice, since $\mathbb{H}_b$ is constant along the fibre. We thus obtain a homomorphism $T_b : \mathbb{V}_b \to \mathbb{H}_b$ (absorbing any loop sign convention into $T$). Conjugating fibre loops by base paths in the homotopy sequence of the smooth proper family with zero section, we verify that $T$ is horizontal.
+
+Take a classical fibre $\mathcal{A}_b$ defined over a finite extension of $F$. There we know that the dual of the universal \'etale extension has a one-dimensional space of geometric invariants: the compatible finite division covers of the geometric abelian variety are connected and their deck translations exhaust the Tate module in the limit, so any invariant linear form vanishes on the entire coefficient. From degree-zero comparison (item~(2) of Section~3), we deduce that the dual connection on $\mathcal{A}_b$ has a one-dimensional space of algebraic horizontal sections. Forming this kernel commutes with scalar extension. By GAGA, every analytic horizontal section on a complex projective fibre is algebraic. Any covector that annihilates the image of $T_b$ therefore extends to a horizontal covector on the extension, so we conclude that $T_b$ is surjective. Since the ranks are equal, $T_b$ is an isomorphism.
+
+To match the filtrations, we push out the connection extension on the fibre along the constant quotient $\mathscr{H}_b \to Q_b = \mathscr{H}_b / F^0\mathscr{H}_b$. By strictness, from the image of $F^0\mathscr{U}$ we obtain a global holomorphic bundle splitting of the projection to the trivial line. Applying the connection to this splitting, we obtain a global holomorphic one-form valued in $Q_b$. By the differential equation in this splitting, we read the projected periods (up to sign) as the integrals of that holomorphic one-form around loops, so they vanish on $\operatorname{Ann} H^0(\mathcal{A}_b, \Omega^1_{\mathcal{A}_b})$. Under $H_1 = (H^1)^\vee$, we have
+\begin{equation}\label{eq:f0-ann}
+F^0 \mathbb{V}_{b,\mathbb{C}} = H^{0,-1}(\mathcal{A}_b) = (H^{1,0}(\mathcal{A}_b))^\perp = \operatorname{Ann} H^0(\mathcal{A}_b, \Omega^1_{\mathcal{A}_b}).
+\end{equation}
+Both filtrations in \eqref{eq:period-iso} have dimension $a$, so they coincide on every classical fibre. Since every complex base point comes from an $\bar{F}$-point over a finite extension of $F$, we conclude that they coincide everywhere.
+\end{proof}
+
+Using $T^{-1}$, we identify $\mathbb{H}$ with $\mathbb{V} \otimes_{\mathbb{Q}} \mathbb{C}$, and we take the zero splitting as our base lift along the zero section. The universal monodromy cocycle then vanishes on the zero-section subgroup and is the identity on integral fibre homology. By the split homotopy sequence, those two properties determine the cocycle uniquely. Thus it is integral. In fact, it is directly the topological local system of fibre paths from zero to the variable point modulo fixed-endpoint homotopy, which is a torsor under integral homology with the same two properties. Modulo $m$, we recover the $[m]$-division torsor by lifting paths that start at zero under $[m]$ and reading their endpoints. Since adding paths matches adding points, we obtain the same rational Betti description for differences of two algebraic sections after any smooth base change, and we need no further comparison between extension classes and rational Betti classes.
+
+\subsection{A horizontal frame dimension estimate}
+
+To rule out a split arc in Section~5 that is Zariski dense in all of $\mathcal{Y}$, we need a lower bound on the Zariski closure of a horizontally transported frame arc when the monodromy Lie algebra is perfect. Following the constant Lie subalgebra method of Bl\'azquez-Sanz, Casale, Freitag, and Nagloo \cite[\S3]{BCFN}, we state the bound below and give its self-contained proof in Appendix~G.
+
+\begin{proposition}\label{prop:dim-estimate}
+Let $Z$ be a smooth connected complex algebraic variety and let $\mathscr{D}$ be an algebraic regular singular flat vector bundle on $Z$. Suppose a nonconstant formal arc $\hat{\gamma}$ with smooth centre is Zariski dense in $Z$. Pass to the connected finite \'etale cover of $Z$ killing the component group of the algebraic monodromy based at the centre, and let $G$ be the connected algebraic monodromy group. If $\mathfrak{g} = \operatorname{Lie} G$ is perfect, then the Zariski closure $W$ of the horizontally transported frame arc along $\hat{\gamma}$ satisfies
+\begin{equation}\label{eq:dim-W}
+\dim W \ge 1 + \dim G.
+\end{equation}
+\end{proposition}
+
+In brief, when we contract the Maurer--Cartan equation along $\hat{\gamma}$, we show that the connection form $\omega$ on the algebraic principal $G$-bundle $P$ sends $TW^\circ$ into a constant Lie subalgebra $\mathfrak{h} \subset \mathfrak{g}$. By monodromy connectivity, $\mathfrak{h}$ is an ideal containing $[\mathfrak{g}, \mathfrak{g}] = \mathfrak{g}$, and the tangent direction of $\hat{\gamma}$ adds one more dimension. We give the complete proof in Appendix~G.
+
+\section{The locus of split points}
+
+In this section, we choose a smooth $F$-analytic arc of split points inside \eqref{eq:horiz-eq}, form its Zariski closure $Z \subset \mathcal{Y}$, and apply Proposition~\ref{prop:dim-estimate} to rule out $Z = \mathcal{Y}$. Since $a > 1$, the codimension-$a$ Hodge condition $v \in F^0\mathscr{E}$ conflicts with \eqref{eq:dim-W}. Thus we deduce that $Z$ is a curve multisection.
+
+Returning to the good-reduction ball $U_{\mathrm{good}} \subset B(F)$ from Section~3, over field embeddings $M \hookrightarrow F$ in $U_{\mathrm{good}}$ we obtain split points $y_b$ whose base coordinates $b$ take uncountably many values. On rational points, the closed polydisks of positive radius from Section~3 are open in the second-countable $F$-analytic topology, so we cover this set by countably many of them and find at least one polydisk that contains split points with uncountably many base values.
+
+\begin{lemma}\label{lem:smooth-arc}
+Inside the zero locus \eqref{eq:horiz-eq} in that polydisk, there is a smooth $F$-analytic arc passing through a split point $y_b$ and having nonzero derivative to the base $B$.
+\end{lemma}
+
+In Appendix~G, we prove Lemma~\ref{lem:smooth-arc} by an elementary implicit-function patch covering.
+
+Taking the Zariski closure $Z \subset \mathcal{Y}$ of this arc over $\bar{F}$, in an affine chart inside one polydisk of convergence we identify its defining ideal with the kernel of substitution into $\bar{F} \otimes_F (\text{convergent } F\text{-series})$. Since that ideal is prime and $\operatorname{Gal}(\bar{F}/F)$-stable, we deduce that $Z$ is geometrically irreducible and is defined over $F$. By uniqueness of power series, from any nonempty subarc in the disk we obtain the same Zariski closure $Z$. For the frame calculation below, we recentre at a smooth point of $Z$ on the arc; this is harmless since \eqref{eq:horiz-eq} holds on the whole patch and a curve has only finitely many singular points. Yet we still keep $y_b$ when we invoke closed containment of the arc in $Z$.
+
+Passing to $\mathbb{C}$ via our fixed isomorphism $\bar{F} \simeq \mathbb{C}$ from Section~4, we preserve Zariski density of the formal Taylor arc in the complex variety $Z$, since any field isomorphism preserves the evaluation kernel on formal power series. Along this arc, our formal lift of $v$ is horizontal and lies in $F^0\mathscr{E}$, so we choose an initial frame at the smooth centre that contains this lift of $1$.
+
+To apply Proposition~\ref{prop:dim-estimate} to $\mathscr{E}|_{Z^{\mathrm{sm}}}$, we first verify that $\operatorname{Lie} G$ is perfect. On the coefficient $\mathbb{H}$, we know from \eqref{eq:period-iso} and Deligne's semisimplicity theorem \cite[Corollary~4.2.9(a)]{D} that the connected algebraic monodromy $S$ is semisimple, and we claim that $S$ has no nonzero invariant vectors in $\mathbb{H}_b$. On $B$ and on every finite cover of $B$, we deduce this from the fixed part theorem \cite[Lemma~5.6]{GH} and Lemma~\ref{lem:trace-zero-persists}: the invariant equations on integral homology are rational, so if there were a nonzero complex invariant we could clear denominators to obtain a nonzero integral one. On $\mathcal{Y}$, we reduce to $B$ since $f$ has connected fibres and a section and therefore surjects on fundamental groups. On a curve dominating $B$, we restrict to a finite \'etale open where we have a finite-index image on fundamental groups. Those two cases exhaust $Z$, and we keep finite index after we kill component groups.
+
+For $\mathscr{E}|_{Z^{\mathrm{sm}}}$, the connected algebraic monodromy $G$ maps onto $S$ with kernel a closed algebraic subgroup $U_{\mathrm{rad}}$ of the vector group of translations in $\mathbb{H}_b$. Since conjugation acts through the coefficient, we note that $U_{\mathrm{rad}}$ is an $S$-submodule; in characteristic zero, every closed algebraic subgroup of a vector group is a vector subspace, so we identify $U_{\mathrm{rad}}$ as the unipotent radical of $G$. Since $S$ is semisimple and has no nonzero invariants in $\mathbb{H}_b$, we have
+\[
+[\operatorname{Lie} S, U_{\mathrm{rad}}] = U_{\mathrm{rad}}, \qquad [\operatorname{Lie} S, \operatorname{Lie} S] = \operatorname{Lie} S,
+\]
+and hence we conclude that $\operatorname{Lie} G$ is perfect.
+
+\begin{proposition}\label{prop:multisection}
+The Zariski closure $Z$ is a curve multisection of $f : \mathcal{Y} \to B$. Moreover, on the finite \'etale cover of $Z^{\mathrm{sm}}$ killing the component group in Proposition~\ref{prop:dim-estimate}, continuing the horizontal lift along any path on the complex universal cover keeps the lift in $F^0\mathscr{E}$ at every endpoint.
+\end{proposition}
+
+\begin{proof}
+Suppose toward a contradiction that $Z = \mathcal{Y}$, so that we have $U_{\mathrm{rad}} = \mathbb{H}_b$. Indeed, on a fibre we recover the periods of $j$ from \eqref{eq:surface-ext} under \eqref{eq:period-iso}, where we know that the induced map on rational homology to $A$ is surjective, since the Abel map is an isomorphism on Jacobian homology and quotienting is surjective on rational homology. Even on a finite-index subgroup, we therefore know that fibre translations are Zariski dense in $\mathbb{H}_b$. In each fibre of the frame bundle $P$, requiring our chosen lift of $1$ to lie in $F^0\mathscr{E}$ imposes $a$ independent linear constraints on the frame, since $\mathbb{H}_b$ acts freely on lifts and the allowed lifts form a codimension-$a$ affine subspace. By \eqref{eq:horiz-eq}, we know that $W$ lies inside this closed locus. Combining that upper bound with \eqref{eq:dim-W}, we obtain
+\begin{equation}\label{eq:dim-contra}
+1 + \dim G \le \dim W \le 2 + \dim G - a.
+\end{equation}
+Thus we have $a \le 1$, which contradicts \eqref{eq:xiao} (where $a \ge (n - 1)/6 > 44$).
+
+Consequently we deduce that $Z$ is a curve multisection of $f$. On the finite \'etale cover of $Z^{\mathrm{sm}}$ from Proposition~\ref{prop:dim-estimate}, from \eqref{eq:dim-W} we read off $\dim W \ge 1 + \dim G = \dim P$. Since $P$ is a $G$-torsor over a smooth connected curve with connected structure group $G$, we know that $P$ is irreducible, and hence we have $W = P$. The closed condition that our lift lie in $F^0\mathscr{E}$ therefore holds everywhere on $P$. If we continue the horizontal lift along any path on the complex universal cover of this finite cover, we keep the lift inside $F^0\mathscr{E}$ at every endpoint.
+\end{proof}
+
+\section{Descent of the branches}
+
+A single branch of $Z$ still carries the unknown base cohomology class $c_p$ and has no obvious rational Betti structure. To eliminate $c_p$, we pass to a common finite \'etale base cover $B'' \to B^\circ$ over which all branches of $Z$ split, and we form the Baer difference of two branches $y_1$ and $y_2$. In this difference, both copies of $c_p$ cancel identically, so we are left with the pullback of $\mathscr{U}$ along $P_{12} = j(y_1) - j(y_2)$. Using the rational Betti structure from Section~4, we prove that $P_{12}$ is torsion and construct a finite support set $\mathcal{S} \subset X(\bar{K})$ that is independent of $p$ and $F$.
+
+After we normalize $Z$ and remove finitely many base points to leave a smooth open $B^\circ \subset B$, we choose a connected finite \'etale cover $B'' \to B^\circ$ dominating the Galois closure of the finite \'etale cover $Z'' \to B^\circ$ from Section~5 so that every branch of $Z$ splits over $B''$. Over $\bar{F}$, we build $B'' \to B^\circ$ via the Galois closure and transfer complex covers back across $\bar{F} \simeq \mathbb{C}$. By Proposition~\ref{prop:multisection}, we cover every branch: since the connected cover $Z''$ surjects onto the normalization of $Z$ over $B^\circ$, we continue our lift in the complex topology from the base centre to a point above any branch and pull it back to $B''$. On the universal cover of $B''$, we thus obtain horizontal lifts that lie in $F^0\mathscr{E}$ everywhere.
+
+\begin{proposition}\label{prop:branch-torsion}
+For any two branches $y_1, y_2 : B'' \to \mathcal{Y}$ of $Z$, the difference $P_{12} = j(y_1) - j(y_2) \in \mathcal{A}(B'')$ is torsion.
+\end{proposition}
+
+\begin{proof}
+Since all finite base changes, curve morphisms, and branches are algebraic over $\bar{F}$, we descend them to some finite extension of $F$ and work with the pulled-back extensions there before crossing to $\mathbb{C}$. Inside the fibre product of the two pulled-back extensions over the trivial line, we take our pair of horizontal lifts and quotient by the diagonal copy of $\mathscr{H}$. Subtracting them, we obtain a horizontal lift in $F^0$ inside the Baer difference of the two extensions, where both copies of $f^* c_p$ cancel identically:
+\[
+\bigl(\kappa(j(y_1)) - f^* c_p\bigr) - \bigl(\kappa(j(y_2)) - f^* c_p\bigr) = \kappa\bigl(j(y_1) - j(y_2)\bigr).
+\]
+By additivity of division and exact filtered comparison, we identify this Baer difference with the pullback of $\mathscr{U}$ along $P_{12}$, compatibly with coefficient and quotient, so we have a horizontal lift that lies in $F^0$ along every continuation.
+
+Via $T$ from \eqref{eq:period-iso}, we equip this difference extension with the rational Betti cocycle from Section~4. At a base point, every translate of the lift by a loop in $\pi_1(B'')$ lies in $F^0$, and since this is a closed linear condition we deduce that it holds on the full algebraic monodromy orbit. The kernel of the algebraic monodromy on the coefficient is again a vector group acting by translations. It is defined over $\mathbb{Q}$, since the monodromy matrices in the path description are rational (their vanishing ideal over $\mathbb{C}$ is generated over $\mathbb{Q}$ by linear algebra on polynomials of each bounded degree). Subtracting the original lift from its translates, we deduce that this rational translation subspace lies in $F^0\mathbb{V}_{\mathbb{C}}$. On the homology of a complex abelian variety, we have
+\begin{equation}\label{eq:hodge-zero}
+F^0\mathbb{V}_{\mathbb{C}} \cap \overline{F^0\mathbb{V}_{\mathbb{C}}} = 0.
+\end{equation}
+Since the translation space is rational, it is conjugation-invariant, so we conclude that it is zero.
+
+Thus we find that the algebraic monodromy group of the difference extension is reductive in characteristic zero, with semisimple identity component $S$ from Section~5. Averaging over the finite component group, we obtain an invariant lift, and since the linear equations for an invariant lift have rational coefficients, we find a rational solution. Notice that we use neither rationality of the original Hodge lift nor any claim that a complex subrepresentation inside $F^0$ must vanish.
+
+Choosing a positive integer $d_0$ that clears the denominators of this rational invariant lift in the integral path lattice, we multiply the cocycle by $d_0$ and reduce the integral coboundary modulo every integer $m \ge 1$ so that we trivialize all $[m]$-division torsors of $d_0 P_{12}$ over $B''_{\mathbb{C}}$. By finite \'etale comparison \cite[XII]{SGA}, from the fixed sheet we obtain an algebraic section of every division torsor. Transferring back to $\bar{F}$, we deduce that $d_0 P_{12}$ is divisible by every positive integer in $A(\bar{F}(B''))$. By Lang--N\'eron \cite[Theorem~7.1]{Co} and Lemma~\ref{lem:trace-zero-persists}, we know that $A(\bar{F}(B''))$ is finitely generated, and hence we have $d_0 P_{12} = 0$.
+\end{proof}
+
+\subsection{Uniformity in the local field}
+
+To eliminate the dependence on $F$ and $p$, we place the generic branches of $Z$ into one finite list. If $\deg(Z/B) > 1$, then every generic branch of $Z$ has a distinct partner branch; by Proposition~\ref{prop:branch-torsion} and Lemma~\ref{lem:finite-pairs}, we capture all such branches in a single finite list over $\bar{M}$ that is independent of $F$ and $p$.
+
+If $\deg(Z/B) = 1$, then $Z$ gives a point of $Y(\bar{F}(B))$. Since $t$ is nonconstant, we invoke Grauert's geometric Mordell theorem \cite{Gr65} (as stated by Samuel \cite[p.~55]{Sa}) to conclude that $Y(\bar{F}(B))$ is finite, so every point in $Y(\bar{F}(B))$ has finite orbit under $\operatorname{Aut}(\bar{F}/\bar{k})$ and in fact lies in $Y(\bar{k}(B))$. Indeed, if we fix a $\bar{k}(t)$-basis of $\bar{k}(B)$ (which is still a basis after extending constants by geometric integrality and separability), we write each affine coordinate of our point as a reduced rational function in $t$ with monic denominator. Every coefficient then has finite orbit, so by extending automorphisms of transcendence bases we place every coefficient in $\bar{k}$.
+
+Taking the union of these two finite lists on $Y$, we collect all $K$-conjugates of their images on $X$. Since the coordinates are algebraic over $M$ and $M/K$ is finite, we obtain a finite Galois-stable set $\mathcal{S} \subset X(\bar{K})$. For any generic branch in our list, the reduced closure over $B$ of the underlying closed point of $Y/M$ has defining equations that vanish on the geometric generic branch of $Z$, so they vanish identically on $Z$ over $\bar{F}$. Hence we find that $y_b$ lies in this spread. Since $b$ comes from a field embedding $M \hookrightarrow F$, it avoids every proper closed subset of $B$, so we recover $y_b$ by evaluating a listed point for some extension of the embedding to algebraic closures.
+
+\begin{proposition}[Finite support]\label{prop:finite-support}
+There exists a finite Galois-stable set $\mathcal{S} \subset X(\bar{K})$, independent of $p$ and $F$, such that inside every good-reduction ball $U_{\mathrm{good}} \subset B(F)$ as in Section~3 (for $M$ and odd $p$), there is a field embedding $M \hookrightarrow F$ at which the local point realizing $s$ on $X(F)$ is the evaluation of a point in $\mathcal{S}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:injectivity}, projection sends the local point $y_b$ of the lifted section on $Y(F)$ to the local point of $s$ on $X(F)$. Since $\mathcal{S}$ is Galois-stable, our choice of extension to algebraic closures does not change membership in the evaluated set.
+\end{proof}
+
+\section{Simultaneous Kummer tests}
+
+From Proposition~\ref{prop:finite-support}, we have a single finite set $\mathcal{S} \subset X(\bar{K})$ independent of $p$ that contains the local points of $s$. That alone does not give us a $K$-rational point. On a pointed finite neighbourhood $C \to X$, from one prime $r$ we obtain a candidate $z_r$ in the preimage $\mathcal{T}$, yet different primes might a priori select different candidates. To force all primes onto one point, we build finite Galois tests via Hilbert irreducibility and Chebotarev density inside good local balls (Lemma~\ref{lem:galois-test}), so that we test pairs of distinct primes $(r, u)$ at the same local points. We thus isolate a single candidate $z \in \mathcal{T}$ for which we kill both difference cocycles on the full torsion towers (Proposition~\ref{prop:two-primes}).
+
+By a finite neighbourhood of $s$, we mean a pointed connected finite \'etale cover $C \to X$ attached to an open subgroup of $\Pi_X$ that contains $s(G_K)$; any such cover $C$ is geometrically connected over $K$ and carries a lifted section $s_C$. Writing $J_C$ for its Jacobian and $\mathcal{T} \subset C(\bar{K})$ for the finite preimage of $\mathcal{S}$ from Proposition~\ref{prop:finite-support}, we choose a finite Galois extension $N/K$ containing $M$ over which every point of $\mathcal{S}$ and $\mathcal{T}$ is rational.
+
+\subsection{Prescribing a finite Galois test}
+
+\begin{lemma}\label{lem:galois-test}
+For every finite Galois extension $N'/N$, every element $\sigma \in \operatorname{Gal}(N'/N)$, and every finite set of excluded primes, there exist an odd prime $p$ outside the excluded set, a finite extension $F/\mathbb{Q}_p$, and a field embedding $N \hookrightarrow F$ such that:
+\begin{enumerate}
+\item the local extension induced by $N'/N$ is unramified and an arithmetic Frobenius element maps to a conjugate of $\sigma$ in $\operatorname{Gal}(N'/N)$;
+\item the local point in $C(F)$ realizing the induced section of $s_C$ is the evaluation of a point in $\mathcal{T}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, we choose integral smooth models over $\mathbb{Q}$ of $k$, $M$, and $N$, with $M$ represented by a relative curve over the $k$-model. After shrinking these models, we arrange that the map from the $N$-model to the $M$-model is finite \'etale, $\mathcal{A}$ extends over the $M$-model, and $N'/N$ spreads to a finite \'etale Galois cover of the $N$-model. Shrinking further, we take a finite \'etale projection of the $N$-model to an open subset of affine space over $\mathbb{Q}$. Applying Hilbert irreducibility over $\mathbb{Q}$ \cite[Chapter~3]{Se} to the composite connected finite cover, we find a closed point on the $N$-model over a number field whose fibre in the $N'$-cover is connected (since a connected fibre upstairs forces a connected intermediate fibre).
+
+By Chebotarev's density theorem over that residue number field, we choose an odd finite place outside the excluded primes that realizes our prescribed Frobenius conjugacy class in the specialized Galois extension and avoids the finitely many places where the closed point, the \'etale covers, or $\mathcal{A}$ fail to extend smoothly with good reduction over the local integers. Writing $F$ for the completion at that place and $\mathcal{O}_F$ for its ring of integers, we note that $\mathcal{O}_F$ is henselian, so finite \'etale algebras with group action over $\mathcal{O}_F$ are determined by their reductions; hence for every $F$-point sufficiently close to this closed point on the $N$-model, we keep the same Frobenius test and good reduction of $\mathcal{A}$.
+
+By the \'etale inverse function theorem in smooth coordinates, we identify a smaller open neighbourhood of this closed point with a product of an open ball of constant parameters on the $k$-model and an open one-variable ball on the $M$-model. On the $k$-model, we choose parameters whose coordinates are algebraically independent over $\mathbb{Q}$ (if $k$ is a number field, we keep its given embedding), so that we embed $k$ into $F$. Since the resulting one-variable ball on the $M$-model satisfies the hypotheses of Section~3, by Proposition~\ref{prop:finite-support} we find inside it a field embedding $M \hookrightarrow F$ at which the local point of $s$ on $X(F)$ lies in the evaluated set $\mathcal{S}$. Lifting that point along the generically finite \'etale map from the $N$-model to the $M$-model, we obtain a field embedding $N \hookrightarrow F$. By Hurwitz, we have $g(C) \ge 2$, so we apply Theorem~C to $C/F$; by Lemma~\ref{lem:injectivity}, we deduce that its local point on $C(F)$ projects to the local point on $X(F)$ and hence lies in the evaluated set $\mathcal{T}$.
+\end{proof}
+
+Applying Lemma~\ref{lem:galois-test} to the trivial extension $N' = N$, we conclude that $\mathcal{T}$ is nonempty.
+
+\subsection{Simultaneous two-prime vanishing}
+
+Fixing a base point $o \in \mathcal{T}$ and setting $J' = J_C$, for every prime $r$ we restrict $s_C$ to $G_N$ and apply the Abel map based at $o$ to obtain a Kummer class $c_r(C, o) \in H^1(G_N, T_r J')$. For each $z \in \mathcal{T}$, we choose a continuous cocycle representing the difference
+\begin{equation}\label{eq:diff-cocycle}
+\delta_{r,z} = c_r(C, o) - \kappa_r([z - o]).
+\end{equation}
+Notice that we never assume $C(K) \neq \emptyset$, since every class is defined over $N$.
+
+\begin{proposition}\label{prop:two-primes}
+For any two distinct primes $r$ and $u$, there exists a point $z \in \mathcal{T}$ such that $\delta_{r,z}$ vanishes on $G_{N(J'[r^\infty])}$ and $\delta_{u,z}$ vanishes on $G_{N(J'[u^\infty])}$.
+\end{proposition}
+
+\begin{proof}
+Putting $L_{r,u} = N(J'[r^\infty], J'[u^\infty])$, we fix $\gamma \in G_{L_{r,u}}$ and $h \ge 1$. Using the semidirect product with the finite additive targets, we form the finite Galois quotient of $G_N$ that records both the Galois actions on $J'[r^h]$ and $J'[u^h]$ and every value of $\delta_{r,z}, \delta_{u,z}$ modulo $r^h$ and $u^h$, and we apply Lemma~\ref{lem:galois-test} to the image of $\gamma$ in this quotient. At the resulting embedding $N \hookrightarrow F$, we find a point $z \in \mathcal{T}$ for which both pulled-back classes $\delta_{r,z}$ and $\delta_{u,z}$ become coboundaries. Since our chosen Frobenius fixes $J'[r^h]$ and $J'[u^h]$ pointwise, we verify that both coboundaries vanish on it. For any cocycle $d$ at level $r^h$ or $u^h$ and any Galois element $\tau$, we have
+\[
+d(\tau \gamma \tau^{-1}) = \tau d(\gamma),
+\]
+since $\gamma$ acts trivially on the torsion target. Conjugating back, we verify that both cocycles vanish on $\gamma$ itself.
+
+As $h$ increases, the nonempty subsets of points $z \in \mathcal{T}$ that work at level $h$ nest inside the finite set $\mathcal{T}$, so we find some $z \in \mathcal{T}$ that works for all $h \ge 1$ at once and obtain
+\begin{equation}\label{eq:coset-union}
+G_{L_{r,u}} = \bigcup_{z \in \mathcal{T}} \ker\bigl((\delta_{r,z}, \delta_{u,z})|_{G_{L_{r,u}}}\bigr).
+\end{equation}
+On $G_{L_{r,u}}$, we note that each pair $(\delta_{r,z}, \delta_{u,z})$ is a continuous homomorphism into the torsion-free module $T_r J' \times T_u J'$. Since any nonzero homomorphism into a torsion-free target has infinite image, its closed kernel has infinite index and Haar measure zero (its cosets are pairwise disjoint translates). By \eqref{eq:coset-union}, we find a point $z \in \mathcal{T}$ whose kernel has positive measure. Thus we conclude that its kernel is all of $G_{L_{r,u}}$.
+
+For this $z$, when we restrict $\delta_{r,z}$ to $G_{N(J'[r^\infty])}$, we obtain a continuous homomorphism that factors through a closed subgroup of $\operatorname{Aut}(T_u J')$. By the congruence filtration on $u$-adic linear groups, that closed subgroup contains an open pro-$u$ subgroup, which maps trivially into the pro-$r$ lattice $T_r J'$. We therefore see that the image of $G_{N(J'[r^\infty])}$ under $\delta_{r,z}$ is finite, hence zero since $T_r J'$ is torsion-free. Swapping $r$ and $u$, we obtain the same vanishing for $\delta_{u,z}$ on $G_{N(J'[u^\infty])}$.
+\end{proof}
+
+\section{Descent from the torsion towers}
+
+To finish Theorem~A, we turn the torsion-tower vanishing of Proposition~\ref{prop:two-primes} into a $K$-rational point on every pointed finite neighbourhood $C \to X$. Using Bogomolov's homothety theorem in Zarhin's form \cite{Za} and Sah's identity \eqref{eq:sah}, we prove that the difference cocycle vanishes rationally at every prime. Adjusting finite primary torsion, we then construct an integral degree-one Picard class $Q \in \operatorname{Pic}^1_C(N)$ that descends to $C(K)$. Finally, by Tychonoff compactness across all pointed neighbourhoods, we assemble $x \in X(K)$.
+
+For a fixed prime $r$ and the point $z \in \mathcal{T}$ from Proposition~\ref{prop:two-primes}, since $\delta_{r,z}$ vanishes on $G_{N(J'[r^\infty])}$, we descend it to a continuous cocycle $d$ on the image $\Gamma \subset \operatorname{Aut}(T_r J')$ of $G_N$. By Bogomolov's homothety theorem, in the form given for finitely generated fields by Zarhin \cite[Theorem~4.1]{Za}, we obtain a nontrivial scalar homothety $\lambda \neq 1$ inside $\Gamma$, since the scalar Lie algebra exponentiates locally in the compact linear group $\Gamma$.
+
+Before applying Sah's identity, we recall why the number-field homothety theorem passes to finitely generated fields prime by prime. Spreading $J'$ over a smooth variety over a number field, we factor the $r$-adic representation through its fundamental group (where all $r$-power division schemes are finite \'etale) and choose a deep normal congruence subgroup $U_r \subset \Gamma$. We check that $U_r$ is a finitely generated pro-$r$ group. In the filtration by matrices congruent to $1$ modulo $r^i$, we embed each leading-term space into the same matrix space over $\mathbb{F}_r$. For $i \ge 2$, by the binomial expansion we have
+\[
+(1 + r^i X)^r = 1 + r^{i+1} X + r^{i+2} X_1,
+\]
+which identifies the leading term with its copy at level $i + 1$. Since this ascending chain of $\mathbb{F}_r$-subspaces stabilizes, we lift a basis at a stable level and topologically generate the tail by successive approximation. Thus we deduce that its Frattini subgroup
+\[
+\Phi(U_r) = \overline{U_r^r [U_r, U_r]}
+\]
+is open and normal in $\Gamma$. Any closed subgroup of $\Gamma$ mapping onto $\Gamma/\Phi(U_r)$ meets $U_r$ in a subgroup mapping onto $U_r/\Phi(U_r)$, contains $U_r$ by the maximal-subgroup criterion for finite $r$-groups, and hence equals $\Gamma$. Applying Hilbert specialization as in Section~7 to $\Gamma/\Phi(U_r)$, we keep $\Gamma$.
+
+For every $\sigma \in \Gamma$, we evaluate $d$ on $\sigma \lambda = \lambda \sigma$ to obtain Sah's identity
+\begin{equation}\label{eq:sah}
+(\lambda - 1) d(\sigma) = (\sigma - 1) d(\lambda).
+\end{equation}
+Since $\lambda \neq 1$ acts as a scalar on $V_r J' = T_r J' \otimes \mathbb{Q}_r$, we divide by $\lambda - 1$. Thus $d$ is a coboundary rationally. We find that the class \eqref{eq:diff-cocycle} vanishes in $H^1(G_N, V_r J')$, and by symmetry in $H^1(G_N, V_u J')$ for the same $z \in \mathcal{T}$.
+
+Holding $r$ fixed, we vary the second prime $u$. If $z_1, z_2 \in \mathcal{T}$ are two points whose $r$-adic classes vanish rationally, then we know that $[z_1 - z_2]$ lies in the kernel of the rational $r$-adic Kummer map on the finitely generated group $J'(N)$. We check that this kernel is $J'(N)_{\mathrm{tors}}$. If an integral Kummer class vanishes rationally, we clear denominators to kill it with some power $r^k$. By the finite Kummer sequences, we then have $r^k [z_1 - z_2] \in r^h J'(N)$ for every $h \ge 1$, so $[z_1 - z_2]$ is torsion. Conversely, every torsion element maps to zero rationally. Fixing one point $z_* \in \mathcal{T}$ from Proposition~\ref{prop:two-primes}, we conclude that $\delta_{u, z_*}$ vanishes in $H^1(G_N, V_u J')$ for every prime $u$.
+
+Integrally, at each prime $u$, we read off from the short exact sequence
+\[
+0 \longrightarrow T_u J' \longrightarrow V_u J' \longrightarrow J'[u^\infty] \longrightarrow 0
+\]
+(whose connecting map sends a $u$-power torsion point to its division cocycle) that $\delta_{u, z_*}$ lies in
+\begin{equation}\label{eq:torsion-ker}
+\ker\bigl(H^1(G_N, T_u J') \longrightarrow H^1(G_N, V_u J')\bigr)
+= \kappa_u\bigl(J'(N)[u^\infty]\bigr).
+\end{equation}
+By \cite[Corollary~7.2]{Co}, $J'(N)_{\mathrm{tors}}$ is finite, so only finitely many primes $u$ give a nonzero class in \eqref{eq:torsion-ker}. Summing those $u$-primary torsion points, we obtain a single torsion element $\eta \in J'(N)_{\mathrm{tors}}$ that corrects every integral class at once, since prime-to-$u$ torsion has trivial $u$-adic Kummer class. Forming
+\begin{equation}\label{eq:picard-Q}
+Q = [z_*] + \eta \in \operatorname{Pic}^1_C(N),
+\end{equation}
+we find that relative to $[o]$, $Q$ agrees with the exact integral Kummer class $c_u(C, o)$ of the section at every prime $u$.
+
+\begin{proposition}\label{prop:rational-point-C}
+There is a unique $K$-rational point $z \in C(K) \cap \mathcal{T}$ whose simultaneous Kummer classes match those of $s_C$.
+\end{proposition}
+
+\begin{proof}
+Choosing any embedding $N \hookrightarrow F$ from Lemma~\ref{lem:galois-test}, we see over $F$ that the integral Kummer classes of $Q$ relative to $[o]$ agree at every prime with those of the local point realizing $s_C$, which is the evaluation of some $z \in \mathcal{T}$. By simultaneous injectivity of Kummer classes on $J'(F)$ (Lemma~\ref{lem:injectivity}), we have $Q = [z]$ in $\operatorname{Pic}^1_C(F)$, hence already in $\operatorname{Pic}^1_C(N)$.
+
+To descend from $N$ to $K$, we use the Albanese map $C \to \operatorname{Pic}^1_C$, which is defined over $K$ and is injective on geometric points. If we replace $o$ by another base point $o' \in \mathcal{T}$, additivity shifts $c_u(C, o)$ by $\kappa_u([o - o'])$, which matches the shift of $[z - o]$ in the Picard torsor; thus we verify that our simultaneous Kummer condition on $Q$ is independent of $o$. Since $s_C$ is defined over $K$, we also have $\operatorname{Gal}(N/K)$-invariance (conjugating by $s_C(\sigma)$ gives the usual Galois action on the restricted section, and inner geometric path changes preserve cohomology classes). By Lemma~\ref{lem:injectivity} over $N$, we find that $Q$ is unique and is fixed by $\operatorname{Gal}(N/K)$. Thus we descend both $Q$ and $z$ to $K$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~A (assuming Theorem~C)]
+By Proposition~\ref{prop:rational-point-C}, on every pointed finite neighbourhood $C \to X$ of $s$ we have a nonempty finite set of $K$-rational points in $C(K) \cap \mathcal{T}$, and morphisms of pointed neighbourhoods carry these finite sets into one another. Since the intersection of any finite list of open subgroups containing $s(G_K)$ defines a dominating pointed neighbourhood, we satisfy every finite family of compatibility conditions at once. By Tychonoff compactness on the inverse limit of finite sets, we extract a compatible system of $K$-rational points across all pointed neighbourhoods, which projects to a point $x \in X(K)$.
+
+Over $x$, the geometric fibre of the pointed cover for an open subgroup $U \subset \Pi_X$ containing $s(G_K)$ is the coset space $\Pi_X/U$, where $G_K$ acts through a fixed representative $s_x : G_K \to \Pi_X$ of the point section at $x$. Given our compatible choice of $G_K$-fixed cosets across all $U$, by compactness of $\Pi_X$ we find an element $g \in \Pi_X$ such that
+\begin{equation}\label{eq:conjugacy-descent}
+g^{-1} s_x(G_K) g \subset \bigcap_U U = s(G_K).
+\end{equation}
+Multiplying $g$ on the right by an element of $s(G_K)$, we arrange that $g \in \Delta_X$. Since both sides of \eqref{eq:conjugacy-descent} project isomorphically onto $G_K$, we have $g^{-1} s_x(G_K) g = s(G_K)$, so $s_x$ agrees with $s$ up to $\Delta_X$-conjugacy. By Lemma~\ref{lem:injectivity}, we finish Theorem~A assuming Theorem~C.
+\end{proof}
+
+\section{Birational sections in every genus}
+
+To deduce Theorem~B from Theorem~A, we fix a continuous section $s : G_K \to G_{K(X)}$ and an algebraic closure $\Omega$ of $K(X)$, and we set $L_{\mathrm{fix}} = \Omega^{s(G_K)}$. By Galois correspondence, we have
+\[
+L_{\mathrm{fix}} \cap \bar{K} = K, \qquad L_{\mathrm{fix}} \bar{K} = \Omega,
+\]
+and for any finite Galois extension $M/K$, we have $\Omega^{s(G_M)} = L_{\mathrm{fix}} M$ with algebraic constants $M$.
+
+Choosing a nonconstant function $T \in K(X)$ and an element $t \in K$ that is transcendental over $\mathbb{Q}$ (available since $\operatorname{trdeg}(K/\mathbb{Q}) \ge 1$), inside $\Omega$ we take a root $z$ of
+\begin{equation}\label{eq:hyperelliptic}
+z^2 = (T - t)\prod_{i=0}^{6}(T - i).
+\end{equation}
+Then we find that $K(T, z)$ is the function field of a smooth projective hyperelliptic curve $Y_0/K$ of genus three. Since the stabilizer of $z$ in $s(G_K)$ is open, we choose a finite Galois extension $M/K$ with $M(T, z) \subset L_{\mathrm{fix}} M$. On a genus-three hyperelliptic curve, the hyperelliptic involution is unique; since the cross-ratio of $0, 1, 2, t$ moves with $t$, we know that $Y_0$ is non-isotrivial.
+
+\begin{lemma}\label{lem:dominating-noniso}
+Every finite intermediate extension $E \subset L_{\mathrm{fix}} M$ containing both $M(X)$ and $M(T, z)$ is the function field of a smooth projective geometrically connected non-isotrivial curve over $M$ of genus at least two.
+\end{lemma}
+
+\begin{proof}
+Writing $C_E/M$ for the smooth projective curve with function field $E$, since $C_E$ dominates $(Y_0)_M$, by Hurwitz we have $g(C_E) \ge g(Y_0) = 3 \ge 2$. Suppose toward a contradiction that $C_E$ becomes isomorphic over $\bar{M}$ to a constant curve $D$ over $\overline{\mathbb{Q}}$. After a finite base change, we spread out over a smooth connected complex base (taking a $\overline{\mathbb{Q}}$-model of the extension and the constant model of $D$, and shrinking so that all families are smooth and all maps are finite and nonconstant), so we obtain nonconstant maps from the fixed curve $D$ onto our moving family of hyperelliptic curves as $t$ varies.
+
+By trace, pullback on first rational cohomology $H^1(Y_{0,t}, \mathbb{Q}) \to H^1(D, \mathbb{Q})$ is injective, and its image in the constant cohomology of $D$ is locally constant, hence fixed. Intersecting with $H^{1,0}(D)$ via the Hodge decomposition, we obtain a fixed subspace of pulled-back holomorphic differentials on $D$. Removing common base points, we obtain a projective morphism from $D$ that is independent of $t$. Yet we also identify it (up to a $t$-dependent projective automorphism of the plane conic, which preserves cross-ratios) with the composite of $D \to Y_{0,t}$ with the canonical map of $Y_{0,t}$, which sends $Y_{0,t}$ by a degree-two cover onto a smooth plane conic via
+\[
+\frac{dT}{z}, \qquad \frac{T\, dT}{z}, \qquad \frac{T^2\, dT}{z}.
+\]
+By multiplicativity of ramification indices, we deduce that every branch point of $Y_{0,t} \to \mathbb{P}^1$ appears among the branch values of that fixed composite map from $D$ to the conic. Since a fixed morphism has only finitely many branch values, we conclude that only finitely many cross-ratios occur, contrary to the variation of $t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~B]
+For every finite intermediate field $E \subset L_{\mathrm{fix}} M$ containing $M(X)$ and $M(T, z)$, we restrict $s$ to $G_M$ and pass to the \'etale quotient to obtain a continuous section of $\pi_1(C_E) \to G_M$. By Lemma~\ref{lem:dominating-noniso} and Theorem~A, we realize this section by a unique point $x_E \in C_E(M)$. For any inclusion $E \subset E'$, we know that the transition map $C_{E'} \to C_E$ (ramified or not) sends $x_{E'}$ to $x_E$, since the map on \'etale fundamental groups respects the quotients from absolute Galois groups and the point section on $C_E$ is unique.
+
+Taking the directed union of the local valuation rings $\mathcal{O}_{C_E, x_E}$, we form a valuation ring $\mathcal{O}_{L_{\mathrm{fix}} M}$ of $L_{\mathrm{fix}} M$ (not discrete) that is trivial on $M$ and has residue field $M$; every element of $L_{\mathrm{fix}} M$ lies in some $E$ and the rings restrict compatibly. We claim that this valuation prolongs uniquely to $\Omega = L_{\mathrm{fix}} M \cdot \bar{K}$. For any finite extension $M'/M$ inside $\bar{K}$, we check that $\mathcal{O}_{L_{\mathrm{fix}} M} \otimes_M M'$ is finite \'etale over $\mathcal{O}_{L_{\mathrm{fix}} M}$, is a domain (since $L_{\mathrm{fix}} M \cap \bar{K} = M$), and is local with residue field $M'$. By \'etale normality (or from the union of curve local rings), we deduce that it is integrally closed, so it is the unique valuation ring of $L_{\mathrm{fix}} M'$ above $\mathcal{O}_{L_{\mathrm{fix}} M}$. Taking the union over $M'$, we obtain a unique prolongation to $\Omega$, which is stabilized by $s(G_M)$.
+
+To rule out any second valuation $w$ on $\Omega$ that is trivial on $\bar{K}$, nontrivial on $M(X)$, and stabilized by $s(G_M)$, on each curve $C_E$ we verify that the centre of $w$ is $M$-rational: its residue field is algebraic over $\bar{K}$, hence equals $\bar{K}$, and $s(G_M)$ acts on it through all of $G_M$ so it fixes the centre. At that centre, the \'etale image of the decomposition group of $w$ is the point section subgroup. By uniqueness in Theorem~A, we deduce that the centre on $C_E$ is $x_E$. Thus we match $w$ with our valuation on $L_{\mathrm{fix}} M$ and, by unique prolongation, on all of $\Omega$.
+
+Finally, since $G_M$ is normal in $G_K$, when we conjugate by $s(G_K)$ we preserve the unique $s(G_M)$-invariant valuation on $\Omega$. Hence we deduce that $s(G_K)$ stabilizes it as well. By the same residue-field check, we place its centre $x$ in $X(K)$. Since any second point of $X(K)$ with an $s(G_K)$-invariant prolongation is also $s(G_M)$-invariant, contrary to uniqueness over $M$, we conclude that Theorem~B holds in every genus, including $g(X) = 0$ and constant curves.
+\end{proof}
+
+\section{Discussion}
+
+In Theorems~A and~B, we prove Grothendieck's proper section conjecture for all non-isotrivial curves of genus at least two and the birational section conjecture in every genus over every finitely generated field of characteristic zero of positive transcendence degree. In Theorem~C, we supply a self-contained odd-$p$ local proof from published inputs, following \cite{Local} with ideas from \cite{MT}. Rather than reducing function-field cases to number fields, we obtain finiteness from horizontal $p$-adic Hodge transport on a varying Jacobian quotient, cancel $c_p$ by Baer differences, and recover rational points on every finite neighbourhood through simultaneous two-prime Kummer tests and Bogomolov--Zarhin homotheties.
+
+Three natural questions stay beyond our methods.
+
+\begin{openquestion}[Number fields]
+Does Grothendieck's proper section conjecture hold for every smooth projective curve of genus $g \ge 2$ over a number field?
+\end{openquestion}
+
+\begin{openquestion}[Isotrivial curves over finitely generated fields]
+Does Grothendieck's proper section conjecture hold unconditionally for isotrivial curves of genus $g \ge 2$ over finitely generated fields of characteristic zero of positive transcendence degree?
+\end{openquestion}
+
+In proving Theorem~A, we rely on a nonconstant moduli coordinate $t$ both for Xiao's lower bound \eqref{eq:xiao} (giving us the large varying Jacobian quotient $A$) and for Grauert's geometric Mordell theorem. For a curve over a number field, or an isotrivial curve over a finitely generated field, $A$ vanishes. Neither geometric tool is available, so we need a purely arithmetic mechanism over number fields.
+
+\begin{openquestion}[Self-contained local proof at $p = 2$]
+Can the Berkovich collar and Tate-curve proof in Appendices~A--F be extended directly to residue characteristic $p = 2$?
+\end{openquestion}
+
+We restrict Theorem~C to odd $p$ since degree-four Kummer covers must be tame (Appendices~B and~E) and the binomial square root of $1 + h$ converges on annuli (Appendix~E). The manuscript \cite{Local} states the local theorem at all primes.
+
+\appendix
+
+\section{Local sections and replacement of disks}
+
+In Appendices~A--F, we prove Theorem~C from published results alone (as credited in Section~1, following \cite{Local} with ideas from \cite{MT}). Here we fix a finite extension $F/\mathbb{Q}_p$ with $p$ odd, and a smooth projective geometrically connected curve $X/F$ of genus $g(X) \ge 2$. Next we put $K_0 = \bar{F}(X)$ and $K' = F(X)$. Inside a fixed algebraic closure $\Omega$ of $K'$, we let $E_{\mathrm{\acute{e}t}}$ be the union of the function fields of all connected finite \'etale covers of $X$ (with all embeddings over $K'$). Then $\operatorname{Gal}(E_{\mathrm{\acute{e}t}}/K') = \Pi_X$ and $\bar{F} \subset E_{\mathrm{\acute{e}t}}$. By descending finite covers to finite extensions of $F$ and composing with \'etale constant extensions, we find that $E_{\mathrm{\acute{e}t}}$ is also the universal \'etale field over $K_0$.
+
+\begin{proposition}[Completion assertion]\label{prop:completion}
+For every rank-one valuation $v$ of $\Omega$ extending the $p$-adic valuation on $F$ with $v(p) = 1$, the closure $H_{\mathrm{cl}}$ of $E_{\mathrm{\acute{e}t}}$ inside the completion $\widehat{\Omega}$ contains $\Omega$.
+\end{proposition}
+
+To begin, we check that Theorem~C follows from Proposition~\ref{prop:completion}. By Pop--Stix \cite[Theorem~26]{PS}, we know that any continuous section $s : G_F \to \Pi_X$ stabilizes a valuation on $E_{\mathrm{\acute{e}t}}$ that extends the $p$-adic valuation on $F$. Setting $\gamma = v(p)$ in the value group, since $s(G_F)$ preserves the value-group action and fixes $\gamma$, we verify that both canonical coarsenings below remain $s(G_F)$-invariant.
+\begin{enumerate}
+\item If $\gamma$ is not cofinal in the value group, we quotient by the convex subgroup of elements that are bounded in absolute value by an integer multiple of $\gamma$. Thus we obtain a nontrivial $s(G_F)$-invariant coarsening that is trivial on $F$. By algebraicity, its restriction to $K'$ is nontrivial; hence we find that it is the discrete valuation of a closed point on $X$. Since the \'etale tower $E_{\mathrm{\acute{e}t}}/K'$ is unramified there and contains $\bar{F}$, we know that the residue extensions exhaust the separable closure. On $E_{\mathrm{\acute{e}t}}/K'$, we therefore find that the decomposition group maps isomorphically onto the absolute Galois group of the residue field inside $G_F$. Since this image surjects onto $G_F$, we obtain an $F$-rational point that realizes $s$.
+\item If $\gamma$ is cofinal, we quotient out the convex subgroup of infinitesimals (elements $\delta$ that satisfy $n|\delta| < \gamma$ for every $n \ge 1$). Thus we obtain an archimedean value group whose embedding into $\mathbb{R}$ is fixed by $v(p) = 1$, while the coarsened valuation stays $s(G_F)$-invariant. Prolonging it to $\Omega$, we stay in rank one since the quotient of value groups is torsion. By transitivity on prolongations over $E_{\mathrm{\acute{e}t}}$ (and compactness for infinite normal extensions), we know that the restriction map of decomposition groups
+\begin{equation}\label{eq:decomp-surj}
+D_{\Omega/K'} \longrightarrow D_{E_{\mathrm{\acute{e}t}}/K'}
+\end{equation}
+is surjective. Any element in the kernel of \eqref{eq:decomp-surj} acts by an isometry that fixes $E_{\mathrm{\acute{e}t}}$ and hence fixes $H_{\mathrm{cl}}$ pointwise. By Proposition~\ref{prop:completion}, we conclude that this kernel vanishes. Since both groups in \eqref{eq:decomp-surj} are compact Hausdorff, we obtain a topological isomorphism and lift $s$ continuously to $G_{K'}$. By Koenigsmann's birational theorem \cite[Proposition~2.4(2)]{Ko}, we place the lifted section in the decomposition group of a point of $X(F)$. Projecting back to \eqref{eq:exact-seq}, we obtain a point that realizes $s$, and by Lemma~\ref{lem:injectivity} we conclude that it is unique.
+\end{enumerate}
+
+\subsection{The analytic patching operation}
+
+Here we fix a rank-one valuation of $\Omega$ as in Proposition~\ref{prop:completion} and put $C_p = \widehat{\bar{F}} \subset H_{\mathrm{cl}}$ (with additive value group $\mathbb{Q}$). Throughout Appendices~A--F, we work on Berkovich analytic curves over $C_p$, using properness, analytic points, and proper analytic GAGA as in \cite[\S5.1]{Te} and \cite[Theorem~A.1]{Po}. Since $C_p \subset H_{\mathrm{cl}}$ and $K_0 \subset H_{\mathrm{cl}}$, we get an $H_{\mathrm{cl}}$-point of $X_{C_p}$ whose Berkovich point $\xi$ lies over the generic point of $X_{\bar{F}}$ and misses every algebraic branch point. If $\xi$ is of type~1, then the closure of $K_0$ already equals $C_p$, so algebraic closedness of $C_p$ gives $\Omega \subset H_{\mathrm{cl}}$ at once. Throughout Appendices~A--F, we keep this fixed valued point $\xi$.
+
+Let $R \to X_{\bar{F}}$ be any finite connected cover of degree $d$ by a smooth proper curve. Around each branch point $b$ of $R \to X_{\bar{F}}$, we pick a rational local parameter $t = t_b$ and a small open disk $D_b$ around $b$, pairwise disjoint and missing $\xi$. Next we shrink $D_b$ so that its preimage in $R_{C_p}^{\mathrm{an}}$ splits into disjoint open disks, one over each point above $b$ with horizontal ramification index $e$, where $t = z^e$ in a disk coordinate $z$. Explicitly, we write $t = w^e a(w)$ with $a(0) \neq 0$ in a local parameter $w$, take a constant $e$-th root of $a(0)$, shrink so that $v(a(w)/a(0) - 1) > v(e) + 1/(p - 1)$, and put
+\[
+z = a(0)^{1/e} w \exp\bigl(e^{-1} \log(a(w)/a(0))\bigr).
+\]
+Applying the inverse function theorem, we shrink further to avoid the compact image of the complement of the charts. This holds even when $p \mid e$.
+
+\begin{lemma}[Collar patching]\label{lem:collar-patching}
+Suppose $V \to X_{\bar{F}}$ is a smooth proper connected finite cover such that, for every branch point $b$ of $R \to X_{\bar{F}}$, there is a collar
+\begin{equation}\label{eq:collar}
+r_b < |t_b| < R_b
+\end{equation}
+inside $D_b$ on whose entire preimage in $V_{C_p}^{\mathrm{an}}$ the function $t_b$ admits an analytic $m_b$-th root, where $m_b$ is a common multiple of the ramification indices of $R \to X_{\bar{F}}$ above $b$. Then there exists a finite \'etale cover $V' \to V$ over $\bar{F}$ together with an analytic morphism over $X_{C_p}^{\mathrm{an}}$ from the exterior of the closed disks $|t_b| \le r_b$ in $(V')_{C_p}^{\mathrm{an}}$ to $R_{C_p}^{\mathrm{an}}$. Moreover, if $\bar{F}(V')$ embeds in $H_{\mathrm{cl}}$ over $K_0$, then $\bar{F}(R)$ embeds in $H_{\mathrm{cl}}$ over $K_0$; if $R/X_{\bar{F}}$ is normal, then $\bar{F}(R) \subset H_{\mathrm{cl}}$ inside $\widehat{\Omega}$.
+\end{lemma}
+
+\begin{proof}
+Outside the closed disks $|t_b| \le r_b$ in $V_{C_p}^{\mathrm{an}}$, we take the degree-$d$ pullback of $R_{C_p}^{\mathrm{an}}$; over the preimage of each open disk $|t_b| < R_b$, we take $d$ trivial sheets. On each overlap collar \eqref{eq:collar}, we use our analytic $m_b$-th root of $t_b$ to build all $e$ solutions of $z^e = t_b$ from its $(m_b/e)$-th power times $e$-th roots of unity. Since that root and nonzero constants are units, those factors are comaximal, so every sheet trivializes on the collar. Since the disks $D_b$ are pairwise disjoint, we glue these finite locally free \'etale coherent algebras on the good Berkovich curve $V_{C_p}^{\mathrm{an}}$. By proper analytic GAGA \cite[Theorem~A.1]{Po}, we algebraize the glued coherent algebra with its multiplication and unit, and we check finiteness and \'etaleness analytically \cite[\S5.1, Facts~5.1.2.1--2]{Te}. Next we choose a connected component of this finite \'etale cover of $V_{C_p}$. Using \cite[X, Corollary~1.8]{SGA}, we descend it up to isomorphism to a finite \'etale cover $V' \to V$ over $\bar{F}$ carrying the desired analytic exterior map over $C_p$.
+
+Suppose $\bar{F}(V')$ embeds in $H_{\mathrm{cl}}$ over $K_0$. Since $C_p \subset H_{\mathrm{cl}}$, we obtain an $H_{\mathrm{cl}}$-point of $V'_{C_p}$ above $\xi$. Evaluating our analytic exterior map there yields an $H_{\mathrm{cl}}$-point of $R_{C_p}$ above the same valued point via the map on completed residue fields. By finiteness, its image in $R$ is generic, so we embed $\bar{F}(R)$ into $H_{\mathrm{cl}}$ over $K_0$. If $R/X_{\bar{F}}$ is normal, every root of a minimal polynomial of a primitive element already lies in that embedded copy inside $\widehat{\Omega}$. Thus we get $\bar{F}(R) \subset H_{\mathrm{cl}}$ without ever descending the analytic map.
+\end{proof}
+
+First we construct the analytic roots in \eqref{eq:collar} for $m_b = 2$ via \'etale covers (Appendices~B--E). Then we handle arbitrary $m_b$ using covers whose horizontal ramification indices divide two (Appendix~F).
+
+\section{A tower with many toric directions}
+
+In Appendices~B--D, we show that for any algebraic point $b \in X(\bar{F})$ and local parameter $t$ at $b$, inside every small enough disk around $b$ we find Gauss points at arbitrarily large rational values of $v(t)$ that lift to positive-genus points on a finite \'etale cover of $X_{\bar{F}}$. Here the genus of a type-2 point is the genus of its residue function field over the algebraically closed residue field. Throughout, we follow the skeleton theory of \cite[\S\S2--4]{BPR} and \cite[\S4]{ABBR}, where a split stable model produces a metric graph with component normalizations at its vertices, marked points at edge ends, and open annuli at the nodes, whose complement is a union of open disks. Since type-2 points inside open disks or open annuli have rational residue function fields, we know that every positive-genus type-2 point is a vertex of the stable skeleton.
+
+\subsection{Preparing the graph}
+
+After a finite extension of $F$, we choose a stable model of $X$ \cite[Corollary~2.7]{DM}. Applying Tamagawa \cite[Theorem~0.2(iv)]{Ta} over the complete ring of integers $\mathcal{O}_F$ with empty marking (and passing to a geometrically connected component over a finite extension), we obtain a finite \'etale cover whose stable special fibre has at least one node, since condition~(II) there yields a nonsmooth point on the covering model and the generic morphism is \'etale since there are no punctures. By an explicit construction via \cite[Theorem~7.7]{ABBR}, we then raise every component normalization to genus at least two (compare \cite[\S5, proof of~(v)]{Ta}).
+
+To apply \cite[Theorem~7.7]{ABBR}, over each residue component normalization we specify a finite separable cover that is tame at the marked points and unramified elsewhere. Over opposite marks of every edge, we match fibres that have equal ramification indices, and we set each covering edge length to be the base length divided by that index (which is the expansion factor). Since all residue ramification lies at the marks and the indices in each direction at a covering vertex sum to its residue degree, we obtain a tame harmonic covering of metrized complexes whose branch locus is empty in the sense of \cite[Definition~4.31(1) with $D = \emptyset$]{ABBR}. By \cite[Theorem~7.7]{ABBR}, we lift any connected component (which still surjects onto the base graph since the degree in every direction is positive) to a finite \'etale cover that realizes the inverse skeleton, where loops are allowed and we keep all edge lengths rational.
+
+Putting $q = 4$ (which is prime to $p$ since $p$ is odd), at each vertex $v$ of genus $g_v$ with $r \ge 2$ marks $P_1, \dots, P_r$ we form the compositum of the degree-$q$ Kummer covers that are attached to divisor classes congruent modulo $q$ to $P_i - P_r$ ($1 \le i < r$). Since $\operatorname{Pic}^0$ is divisible over the algebraically closed residue field, we obtain such classes. By checking orders at $P_1, \dots, P_{r-1}$, we verify that they are linearly independent over $\mathbb{Z}/q$, since every $q$-th power has order $0 \bmod q$ at each mark. Since local units admit $q$-th roots in complete local rings, we find that the ramification index is $q$ at every mark. At every such vertex we have
+\[
+2g_v - 2 + r\bigl(1 - 1/q\bigr) > 0
+\]
+(when $g_v = 0$, stability forces $r \ge 3$), whence by Hurwitz we deduce that the covering genus is at least two.
+
+At any vertex where $r = 1$, stability gives $g_v \ge 1$. There we first take a connected \'etale double cover that comes from a nonzero $2$-torsion line bundle, and we then apply the same degree-$q$ Kummer cover at the two marks above it. Thus we again obtain ramification index $q$ everywhere and genus at least two. No vertex is isolated. After we take copies that match total degrees across vertices, we pair marks, we choose a connected component, and we lift by \cite[Theorem~7.7]{ABBR}. Thus we obtain a stable skeleton whose component normalizations all have genus at least two. Descending the generic \'etale cover from $C_p$ to $\bar{F}$, we verify that these properties persist over a finite extension of $F$ by uniqueness of the stable skeleton.
+
+If the resulting dual graph still has no cycle, we take a connected \'etale double cover of every component normalization, and we glue the two-point fibres over opposite ends of each edge in pairs so that we place two parallel edges over each old edge. This cover is \'etale at the nodes. By \cite[IX, Theorem~1.10]{SGA}, we lift it to the proper model over $\mathcal{O}_F$, where we check that it remains stable. Thus we obtain a curve $Z_0$ that has a split nodal stable model whose dual graph $\Gamma$ has $v_0$ vertices, $e_0 > 0$ edges, at least one cycle, and all normalization genera at least two. Over a single finite residue field, we define all finite special-fibre data, including split node branches.
+
+\subsection{The ordinary cyclic cover}
+
+On each component normalization $D_v$ of genus $h_v$ in the special fibre of $Z_0$, we choose a connected cyclic \'etale cover of the same large prime degree $l' \neq p$ whose new Jacobian factor is ordinary. By Raynaud \cite[Theorem~4.3.1]{Ra}, we find such a cover for every prime $l' \neq p$ that satisfies
+\[
+l' + 1 \ge (p - 1) h_v.
+\]
+For each $D_v$, we choose a nonzero $l'$-torsion line bundle on $D_v^{(p)}$ whose nonzero multiples all avoid the theta divisor of \cite[Theorem~4.1.1]{Ra}, where we verify that Frobenius is bijective on the nontrivial character summands of $H^1$ as in \cite[\S4.3]{Ra}. Since there are only finitely many component normalizations, we fix one prime $l' \neq p$ that satisfies
+\[
+l' + 1 \ge (p - 1)\max_v g(D_v)
+\]
+and works for all of them. Identifying their cyclic deck groups with $\mathbb{Z}/l'$, we glue over each node via an equivariant bijection between the free marked fibres. Thus we construct a connected cyclic \'etale cover $Y_{\mathrm{ord}}$ of the special fibre (and hence of the stable model) that has one normalization over each vertex and $l'$ edges over each edge.
+
+\subsection{Graph covers over a fixed local field}
+
+Once and for all, we fix a finite local field $F_1/F$ over which $b$, $t$, the stable models of $Z_0$ and $Y_{\mathrm{ord}}$, the deck transformations, the split graph markings, and a lifted point $y \in Y_{\mathrm{ord}}(F_1)$ over $b$ are all defined. For each $n \ge 1$, we build a connected degree-$n$ graph cover of $\Gamma$ by mapping one free cycle generator onto $\mathbb{Z}/n$ and gluing $n$ copies of the same residue curves identically along the chosen edges. Thus we obtain a split \'etale cover of the special fibre of $Z_0$ over the same residue field. Lifting it to a curve $Z_n$ over $F_1$ as above, we set $Y_n = Y_{\mathrm{ord}} \times_{Z_0} Z_n$. Since the cover on each normalization is connected and the dual graph replaces every lifted edge by $l'$ edges, we find that the special fibre of $Y_n$ is connected. By properness and semicontinuity of $H^0$, we deduce that $Y_n$ is geometrically connected over $F_1$. Over the complete local ring of every special-fibre point (nodes included), we verify that a split graph cover is trivial, so by henselianity we lift $y$ to a rational point $y_n \in Y_n(F_1)$ that lies over $b$.
+
+For the first Betti numbers of the dual graphs of $Z_n$ and $Y_n$ and the genus of $Y_n$, we compute
+\begin{equation}\label{eq:betti-genus}
+b_1(\Gamma(Z_n)) = 1 + n e_0 - n v_0,
+\qquad
+b_1(\Gamma(Y_n)) = 1 + n l' e_0 - n v_0,
+\qquad
+g_n = g(Y_n) = 1 + n(g(Y_{\mathrm{ord}}) - 1),
+\end{equation}
+where we obtain the third identity by \'etale Hurwitz. Since the cyclic deck group of $Y_n/Z_n$ fixes every vertex, by averaging with compatible orientations we identify the invariant rational edge and vertex chains upstairs with those downstairs (including loops). For the nontrivial deck-character part of graph homology, we therefore find that its rank is
+\[
+r_n = b_1(\Gamma(Y_n)) - b_1(\Gamma(Z_n)) = n(l' - 1)e_0.
+\]
+
+\section{Integral characters on the Abel disk}
+
+With $R_1 = \mathcal{O}_{F_1}$ and finite residue field $\kappa$, we write $\mathcal{J}$ for the identity component of the N\'eron model of $J(Y_n)$ over $R_1$ and $\widehat{\mathcal{J}}$ for its formal completion at the identity. Passing to the minimal regular semistable model $\mathcal{Y}_n^{\mathrm{reg}}$ over $R_1$, we canonically subdivide every node of thickness $a > 1$ by a chain of $a - 1$ split rational curves of multiplicity one, which leaves the deck action, graph homology, and positive-genus normalizations unchanged. Over $R_1$, we check that $\mathcal{J}_\kappa$ is the connected Picard variety of $\mathcal{Y}_{n,\kappa}^{\mathrm{reg}}$: after strict henselization, $\mathcal{Y}_n^{\mathrm{reg}}$ is still the minimal regular model, so we apply \cite[Theorem~2.5]{DM} since both the N\'eron property and the relative Picard functor commute with strict henselization. By separatedness and flatness, we obtain a unique canonical extension of the generic identification that descends to $R_1$ compatibly with the deck action and residue Frobenius. From the normalization sequence for units, we read off
+\begin{equation}\label{eq:neron-special}
+1 \longrightarrow T_{\mathrm{tor}} \longrightarrow \mathcal{J}_\kappa \longrightarrow B_0 \longrightarrow 0,
+\qquad B_0 = \prod_{D'} J(D'),
+\end{equation}
+where $D'$ runs over the component normalizations and $T_{\mathrm{tor}}$ is the split torus of gluing parameters whose character lattice is graph homology (one gluing scalar per oriented edge modulo vertex trivializations), functorially for the deck action even after subdivision.
+
+If $\sigma$ generates the order-$l'$ deck group of $Y_n/Z_n$, we define the new-part idempotent
+\begin{equation}\label{eq:projector}
+e = 1 - \frac{1}{l'}\sum_{i=0}^{l'-1} \sigma^i,
+\end{equation}
+and we let $e$ act integrally on the $p$-divisible group of $\widehat{\mathcal{J}}$. Since we divide on the full Jacobian, we never need an integral model of a quotient abelian variety.
+
+Following \cite[\S\S1--2]{T} and \cite[\S\S3--4, 10]{CO}, we verify the formal group properties that we need. By \eqref{eq:neron-special}, we check that $[p]$ on $\mathcal{J}_\kappa$ is finite flat at the identity; this holds on a torus and on an abelian variety, and it extends when we lift division fppf locally. On the complete local power series ring of $\widehat{\mathcal{J}}$ over $R_1$, we deduce that the parameters that are pulled back by $[p]$ together with a uniformizer $\pi$ of $R_1$ form a system of parameters. By complete local Nakayama (where we lift a finite basis modulo the parameter ideal and expand step by step), we show that $[p]$ is finite. By regularity and the parameter criterion for flatness, we deduce that it is free. The same holds for every $[p^m]$. Thus we deduce that $\widehat{\mathcal{J}}$ is divisible in the sense of \cite[\S2.2]{T}, and from its connected finite flat kernels we form a $p$-divisible group $G_p$ over $R_1$. Reducing modulo $\pi$, we recover the connected kernels in \eqref{eq:neron-special}, since taking connected parts is exact over the perfect field $\kappa$ and $T_{\mathrm{tor}}$ is divisible.
+
+Since $l'$ is a unit in $\mathbb{Z}_p$, using the idempotent \eqref{eq:projector} we split $G_p$ at every finite level as
+\[
+G_p[p^m] \simeq \ker(e) \times_{R_1} \ker(1 - e),
+\]
+where every direct summand of a finite free $R_1$-module is finite free over $R_1$. Applying $e$ to \eqref{eq:neron-special}, we obtain an extension of the connected $p$-divisible group of the ordinary new part of $B_0$ by $\mu_{p^\infty}^{r_n}$, since on each component normalization norm and pullback compose to $[l']$ downstairs and $\sum \sigma^i$ upstairs, matching the ordinary new factor from Appendix~B. By \cite[\S10.10]{CO}, the connected $p$-divisible group of an ordinary abelian variety is multiplicative. Taking Cartier duals, we deduce that $(e G_p)^\vee$ is \'etale on the special fibre. By finite flatness and Nakayama's lemma on differentials, we conclude that it is \'etale at every finite level over $R_1$.
+
+Considering the Tate lattice of the dual \'etale group $(e G_p)^\vee$ over $\kappa$ with residue Frobenius $\phi$, by duality on the ordinary connected and \'etale parts we obtain an extension of the trivial lattice $\mathbb{Z}_p^{r_n}$ by the \'etale Tate lattice of the dual ordinary factor. On the kernel, we check that $\phi - 1$ is invertible over $\mathbb{Q}_p$, since any nonzero fixed vector would yield points of unbounded $p$-power order over the finite field $\kappa$. For any lift $w$ of a vector in $\mathbb{Z}_p^{r_n}$, we subtract $(\phi - 1)^{-1}((\phi - 1)w)$ inside the rational kernel to obtain a $\phi$-fixed rational lift, and then we clear denominators to land back in the integral lattice. Thus we construct a $\phi$-fixed integral sublattice of rank $r_n$ that maps onto a finite-index sublattice of $\mathbb{Z}_p^{r_n}$.
+
+By the henselian equivalence for finite \'etale group schemes over $R_1$, we convert those $\phi$-fixed vectors into compatible homomorphisms $\mathbb{Q}_p/\mathbb{Z}_p \to (e G_p)^\vee$ over $R_1$. Dualizing and composing with $G_p \to e G_p$, we extract via \cite[\S2.2, Proposition~1]{T} exactly $r_n$ $\mathbb{Z}_p$-linearly independent formal characters over $R_1$:
+\begin{equation}\label{eq:formal-chars}
+\chi : \widehat{\mathcal{J}} \longrightarrow \widehat{\mathbb{G}}_m.
+\end{equation}
+At the origin, we verify that their logarithmic differentials are $\mathbb{Q}_p$-linearly independent. Indeed, clearing denominators turns any rational relation into an integral one, and in characteristic zero we know that the logarithm identifies a formal homomorphism with its linear term.
+
+Along the Abel map of $Y_n$ based at $y_n \in Y_n(F_1)$, we pull \eqref{eq:formal-chars} back. On $\mathcal{Y}_n^{\mathrm{reg}}$, we check that $y_n$ lies in the smooth locus, since in a nodal chart $xy = \pi$ the two coordinates do not both vanish modulo $\pi$. By the N\'eron property, we extend the Abel map on a neighbourhood that sends $y_n$ to zero, and we pull \eqref{eq:formal-chars} back on the residue disk of $y_n$. Since the logarithmic differential of a formal character is translation-invariant, we identify it as the restriction of the unique invariant differential on the generic Jacobian that has that value at zero. By \cite[Proposition~2.2]{Mi}, Abel pullback identifies invariant differentials on $J(Y_n)$ with regular differentials on $Y_n$. Hence we deduce that every nonzero pullback vanishes to order at most $2g_n - 2$ at $y_n$.
+
+Since $Y_n \to X$ is \'etale at $y_n$, we keep our original parameter $t$ at $b$ as a local parameter at $y_n$ on a smaller, $n$-dependent analytic disk (which is harmless since $\rho_N \to \infty$ in Appendix~D for fixed $n$). Expanding the pullback of a linear combination of our $r_n$ logarithmic differentials as $\sum_{i \ge 1} a_i t^{i-1}\, dt$, we require $a_i = 0$ for every power of $p$ (including $1$) in $[1, 2g_n - 1]$. Thus we impose at most
+\begin{equation}\label{eq:linear-eqs}
+[F_1 : \mathbb{Q}_p]\bigl(1 + \lfloor \log_p(2g_n - 1) \rfloor\bigr)
+\end{equation}
+linear equations over $\mathbb{Q}_p$. By \eqref{eq:betti-genus}, $g_n$ grows linearly in $n$, so \eqref{eq:linear-eqs} is $O(\log n)$, whereas $r_n = n(l' - 1)e_0$ grows linearly in $n$. Choosing $n$ large enough that \eqref{eq:linear-eqs} is strictly less than $r_n$ and clearing denominators, we obtain a nonzero integral character $\chi$ whose pullback on the Abel disk is a convergent power series
+\begin{equation}\label{eq:char-germ}
+U(t) = 1 + c t^i + \cdots,
+\qquad c \neq 0, \quad i = p^s d, \quad d > 1, \quad p \nmid d.
+\end{equation}
+Indeed, its logarithmic differential starts with $i c t^{i-1}\, dt$, where $i$ is not a power of $p$. Note that only the field of definition $F_1$ had to be uniform in $n$, never the radii of the Abel disks.
+
+\section{Positive-genus points at unbounded depth}
+
+For integers $N \to \infty$, we pull back the multiplication-by-$p^N$ morphism $[p^N]$ on $J(Y_n)$ along the Abel map of $Y_n$. In characteristic zero, we obtain a finite \'etale cover of the smooth projective curve $Y_n$. On the parameter disk around $y_n$ with parameter $t$ from \eqref{eq:char-germ}, we take the Gauss point $\eta_N$ at rational depth
+\begin{equation}\label{eq:depth}
+\rho_N = \frac{N + 1/(p - 1) - v(c)}{i}.
+\end{equation}
+For all sufficiently large $N$, we check that this disk lies inside the chart where the lifted and original coordinates $t$ agree isomorphically. By convergence of $U(t)$ on a fixed disk, we find that the leading nonconstant term $c t^i$ in \eqref{eq:char-germ} strictly dominates all higher-order terms at depth $\rho_N$. On this disk, we write $t = \alpha x$ with $v(\alpha) = \rho_N$. The completed residue field $D_N$ of $\eta_N$ over $C_p$ has residue field $\overline{\mathbb{F}}_p(\bar{x})$, where $\bar{x}$ is transcendental, and in $D_N$ we have $v(U - 1) = N + 1/(p - 1)$.
+
+\begin{proposition}\label{prop:pos-genus-depth}
+For all sufficiently large $N$, every preimage of the Gauss point at depth $\rho_N$ in the Galois closure over $\bar{F}$ of a connected component of the $[p^N]$-pullback cover is a positive-genus stable vertex of the Berkovich skeleton.
+\end{proposition}
+
+\begin{proof}
+By our choice of disk, we check that the Abel image $\iota(\eta_N)$ lies in $\widehat{\mathcal{J}}$ over $\mathcal{O}_{D_N}$. Inside the formal group, we first build a point of the $[p^N]$-division cover over a finite extension of $D_N$. Evaluating the finite free homomorphism for $[p^N]$ from Appendix~C at the topologically nilpotent coordinates of $\iota(\eta_N)$ in $\mathcal{O}_{D_N}$, we obtain a nonzero finite free $\mathcal{O}_{D_N}$-algebra that is integral over $\mathcal{O}_{D_N}$. Inverting $p$ and passing to a field factor, we obtain a generic point over a finite extension $D'_N/D_N$. Modulo the maximal ideal, the special-fibre formal kernel sits at the origin, whence we deduce that the source formal parameters evaluate to topologically nilpotent elements of $\mathcal{O}_{D'_N}$ and that every formal power series converges there to give a point in the tube of the identity. More concretely, by the same complete local Nakayama argument, we generate the coordinate algebra as a module by finitely many monomials in the source parameters. Taking those formal parameters as regular local coordinates on an affine open $\mathcal{V} \subset \mathcal{J}$, we turn the continuous evaluation map into an algebraic point $Q_N \in \mathcal{J}(\mathcal{O}_{D'_N})$ with $[p^N](Q_N) = \iota(\eta_N)$, by separatedness of $\mathcal{J}/R_1$ and injectivity of $\mathcal{O}(\mathcal{V}) \hookrightarrow \widehat{\mathcal{O}}_{\mathcal{J}, 0}$. Evaluating $\chi$ from \eqref{eq:formal-chars} at $Q_N$, we obtain a $p^N$-th root $W \in D'_N$ of $U$.
+
+In $D_N$, we set $V = \exp(p^{1-N}\log U)$. Then we have $V^{p^{N-1}} = U$, and we check that $V - 1$ has leading term $p^{1-N} c \alpha^i x^i$ whose valuation is $p/(p - 1)$. Multiplying $W$ by a constant $p^N$-th root of unity in $C_p$, we arrange that $W^p = V$. Picking a primitive $p$-th root of unity $\zeta_p$, we set $\lambda = \zeta_p - 1$. Then we have $v(\lambda) = 1/(p - 1)$, and expanding $(1 + \lambda)^p = 1$ reduces $p/\lambda^{p-1}$ to $-1$. Writing $w = (W - 1)/\lambda$, we verify that $w$ is integral over $\mathcal{O}_{D_N}$ since it solves the monic equation
+\begin{equation}\label{eq:artin-schreier}
+w^p + \frac{p}{\lambda^{p-1}} w
+  + \sum_{j=2}^{p-1} \binom{p}{j} \lambda^{j-p} w^j
+  = \frac{V - 1}{\lambda^p}.
+\end{equation}
+For $2 \le j \le p - 1$, $p$ divides $\binom{p}{j}$, whence we have $v\bigl(\binom{p}{j}\lambda^{j-p}\bigr) \ge 1 - (p - 2)/(p - 1) > 0$. The middle sum therefore vanishes modulo the maximal ideal. Reducing \eqref{eq:artin-schreier}, we obtain a solution in the residue field of $D'_N$ to $\bar{w}^p - \bar{w} = \beta \bar{x}^i$ with $\beta \neq 0$. Using $i = p^s d$ from \eqref{eq:char-germ} and subtracting terms $h^p - h$ on the right, we land in the same Artin--Schreier extension as $w_0^p - w_0 = \beta_0 \bar{x}^d$, where $d > 1$, $p \nmid d$, and $\beta_0 \neq 0$.
+
+For this Artin--Schreier function field, we now compute the genus. Since $p \nmid d$, the pole order $d$ rules out any rational solution, and we deduce that the translation group of order $p$ gives degree $p$ and an \'etale affine cover. At infinity, we have total ramification with valuations $-p$ and $-d$ for $\bar{x}$ and $w_0$. Choosing integers $a_0, b_0$ that satisfy $-p a_0 - d b_0 = 1$ (where $p \nmid b_0$), we check that $\pi_\infty = \bar{x}^{a_0} w_0^{b_0}$ is a uniformizer at infinity whose difference from each nonidentity translate has valuation $d + 1$. Multiplying these $p - 1$ differences gives different exponent $(p - 1)(d + 1)$, whence by Hurwitz we find that its genus is
+\begin{equation}\label{eq:as-genus}
+g_{\mathrm{AS}} = \frac{(p - 1)(d - 1)}{2} > 0.
+\end{equation}
+Since L\"uroth's theorem excludes this positive-genus subfield from a rational function field even for inseparable extensions, we conclude that the full lifted residue function field still has positive genus.
+
+Passing to a connected component through this lift, we obtain a finite \'etale cover of $X_{\bar{F}}$. Taking its finite Galois closure over $\bar{F}$, we keep connectedness after base change to $C_p$ by \cite[X, Corollary~1.8]{SGA}, and we check that every further lift still has positive residue genus. Since the Galois group acts transitively on the preimages of a given Gauss point (the finite algebra over its completed residue field is a torsor), we conclude that all preimages of the Gauss point at depth $\rho_N$ are positive-genus type-2 points and hence are stable vertices of the Berkovich skeleton.
+\end{proof}
+
+For any two sufficiently large depths $\rho_{N_1} < \rho_{N_2}$ from \eqref{eq:depth}, we take a connected component of the compositum of the two Galois covers from Proposition~\ref{prop:pos-genus-depth}. Thus we obtain one finite Galois \'etale cover $Z' \to X_{\bar{F}}$ in which all lifts of both bounding Gauss points are stable vertices at once.
+
+\section{Square roots on the whole inverse collar}
+
+Fixing a branch disk $D_b$ from Appendix~A with parameter $t = t_b$, inside $D_b$ we choose two bounding Gauss points at depths $\rho_{N_1} < \rho_{N_2}$ as in Appendix~D and one connected Galois \'etale cover $Z' \to X_{\bar{F}}$ in which every lift of both bounding Gauss points is a stable vertex. Over $C_p$, we choose an irrational real number $c_0 \in (\rho_{N_1}, \rho_{N_2})$.
+
+\begin{lemma}\label{lem:irrational-skeleton}
+The level $v(t) = c_0$ in $D_b$ consists of a single type-3 point $x_0$, and every preimage of $x_0$ in $(Z')_{C_p}^{\mathrm{an}}$ lies on the stable skeleton of $Z'$.
+\end{lemma}
+
+\begin{proof}
+At any type-2 or type-3 point $\zeta(a, s)$ in the disk, we have $|t(\zeta(a, s))| = \max(|a|, s)$ with $|a| \in |C_p^\times| \cup \{0\}$. Since $c_0$ is irrational, $r = p^{-c_0}$ does not lie in $|C_p^\times|$, which forces $|a| < s = r$, so we obtain $\zeta(a, s) = \zeta(0, r)$ (and type-4 points have eventually constant rational $|t|$). Thus we conclude that the level $v(t) = c_0$ is the single type-3 point $x_0 = \zeta(0, r)$.
+
+Suppose that a preimage of $x_0$ in $(Z')_{C_p}^{\mathrm{an}}$ fell into a complementary open disk of the stable skeleton. Since that open disk misses every preimage of both bounding Gauss points, we find that its connected image in $X_{C_p}^{\mathrm{an}}$ lies inside the open annulus between depths $\rho_{N_1}$ and $\rho_{N_2}$, which is clopen in the complement of those two Gauss points in $X_{C_p}^{\mathrm{an}}$. Since both bounds separate the open disk from zeros and poles of $t$, we find that $t$ is an analytic unit on that disk. Yet every analytic unit on a disk has constant absolute value in $|C_p^\times|$, which contradicts $|t(x_0)| = p^{-c_0} \notin |C_p^\times|$.
+\end{proof}
+
+To prepare our square roots, we check the structure of analytic units. On any closed concentric subdisk of rational depth, we normalize by the Gauss norm and check that a unit and its inverse reduce to inverse polynomials, which are constants. On a circle of rational depth in an open annulus, by the same reduction we obtain inverse Laurent polynomials, each of which is a monomial, whence we deduce that one Laurent term strictly dominates. On compact radial subintervals, only finitely many terms compete; any tie between distinct exponents $k \neq m$ gives $p^{q_1}\rho^k = p^{q_2}\rho^m$, whence we find that $\rho \in p^{\mathbb{Q}}$ has rational depth. On any connected open annulus with coordinate $S$, we therefore write every analytic unit in the form
+\begin{equation}\label{eq:annulus-unit}
+a S^k (1 + h), \qquad a \in C_p^\times, \quad k \in \mathbb{Z}, \quad |h| < 1,
+\end{equation}
+where we verify that $|h|$ is bounded uniformly below $1$ on compact subannuli. Since $p$ is odd, we expand $(1 + h)^{1/2}$ by the binomial series (which converges uniformly on compact subannuli) and obtain a consistent analytic square root of $1 + h$ on the entire open annulus.
+
+Since nonzero functions take values in the divisible group $|C_p^\times|$ at every type-2 point, we find that the finite preimage of $x_0$ in $(Z')_{C_p}^{\mathrm{an}}$ avoids every vertex of the stable skeleton. Hence every preimage point lies inside an open edge at irrational distance from both endpoints. Around each preimage point, we choose disjoint small open subannuli in the node coordinates on which $t$ is an analytic unit and the image lies inside $D_b$. At each point, we verify that these subannuli form a neighbourhood basis. Indeed, restricting the radial map to a closed subannulus gives a singleton fibre at an irrational coordinate, and by compactness we can shrink the subannulus to exclude the complement of any given neighbourhood. By closedness of the finite map on proper curves, we choose a smaller collar $r_b < |t| < R_b$ around $x_0$ with rational bounding depths whose full preimage in $(Z')_{C_p}^{\mathrm{an}}$ lies inside the union of these open subannuli.
+
+To the stable skeleton of $Z'$, we apply our index-$4$ lifting construction from Appendix~B. Even on a bridge that separates the graph, at any vertex with one mark our initial \'etale double cover creates two marks, and we still have expansion factor $4$ on every lifted edge. By \cite[Definitions~4.25 and~4.31(1) (with $D = \emptyset$), Theorem~7.7]{ABBR}, we construct a finite \'etale cover $V_b \to Z'$ that realizes the full inverse vertex set and skeleton. Since retraction commutes with the covering map, any complementary disk off the lifted skeleton maps into a complementary disk downstairs, and we therefore recover the full preimage of each open node annulus as the union of the open annuli above its edge. On each lifted subannulus, expansion factor $4$ pulls the old node coordinate $S$ in \eqref{eq:annulus-unit} back with exponent $\pm 4$. Hence we find that $S$ admits an analytic square root there. Pulling \eqref{eq:annulus-unit} back for $t$ on each selected subannulus and multiplying by our binomial square root of $1 + h$ (for odd $p$), we obtain an analytic square root of $t$ on the full preimage of $r_b < |t| < R_b$ in $(V_b)_{C_p}^{\mathrm{an}}$. By \cite[X, Corollary~1.8]{SGA}, we descend $V_b$ to a finite \'etale cover over $\bar{F}$ on which these square roots persist over $C_p$.
+
+\begin{proposition}\label{prop:index-dividing-two}
+For every finite connected cover $R \to X_{\bar{F}}$ inside $\Omega$ all of whose horizontal ramification indices divide $2$, we have
+\begin{equation}\label{eq:deg2-in-H}
+\bar{F}(R) \subset H_{\mathrm{cl}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Over the finitely many branch disks of $R \to X_{\bar{F}}$, we choose a connected component $V$ of the fibre product of our finite \'etale covers $V_b$, on which our analytic square roots persist under pullback. Over the complete horizontal local field $\bar{F}((t))$, we know that every finite extension of index $e$ is equal to $\bar{F}((t^{1/e}))$, since $\bar{F}$ is algebraically closed of characteristic zero and every local unit has an $e$-th root. All conjugates of an index-dividing-$2$ extension therefore lie inside the unique quadratic extension $\bar{F}((t^{1/2}))$. Hence we deduce that all horizontal indices of the Galois closure $R^{\mathrm{gal}}$ of $R/X_{\bar{F}}$ still divide $2$. Under normalized base change $t = s^a u$ ($u$ a unit), a ramification index $e$ turns into
+\[
+e' = \frac{e}{\gcd(e, a)},
+\]
+which still divides $2$ if $e \mid 2$. Applying Lemma~\ref{lem:collar-patching} with $m_b = 2$ to $R^{\mathrm{gal}}$, we obtain a finite \'etale cover $V' \to V$ over $\bar{F}$. Since $V' \to X_{\bar{F}}$ is finite \'etale, we embed $\bar{F}(V')$ into $E_{\mathrm{\acute{e}t}} \subset H_{\mathrm{cl}}$ over $K_0$, and by Lemma~\ref{lem:collar-patching} for normal extensions we conclude that $\bar{F}(R) \subset \bar{F}(R^{\mathrm{gal}}) \subset H_{\mathrm{cl}}$.
+\end{proof}
+
+\section{Arbitrary roots from a Tate curve}
+
+To complete the proofs of Proposition~\ref{prop:completion} and Theorem~C, we use an explicit cover of $\mathbb{P}^1$ by a Tate elliptic curve. For a fixed integer $m \ge 1$, we choose an integer $D_m > v(m) + 1/(p - 1)$ and an element $Q \in F^\times$ whose valuation is $L_Q = v(Q) > 6 D_m$. Writing $E_Q$ for the Tate elliptic curve with analytic uniformization $\mathbb{G}_m^{\mathrm{an}}/Q^{\mathbb{Z}} \simeq E_Q^{\mathrm{an}}$ (parameter $u$ modulo $Q^{\mathbb{Z}}$) and Weierstrass coordinate $x$, as in \cite[\S5A]{HM} and \cite[Theorem~2.9]{FY}, we have
+\begin{equation}\label{eq:tate-x}
+x(u) = \sum_{j \in \mathbb{Z}} \frac{Q^j u}{(1 - Q^j u)^2}
+  - 2 \sum_{j \ge 1} \frac{j Q^j}{1 - Q^j},
+\end{equation}
+which is invariant under $u \mapsto Q/u$. Forming the algebraic morphism
+\begin{equation}\label{eq:tate-cover}
+E_Q \xrightarrow{\ [m]\ } E_Q \xrightarrow{\ x\ } \mathbb{P}^1,
+\end{equation}
+since $[m]$ is finite \'etale and $x$ has degree $2$, we note that every horizontal ramification index of \eqref{eq:tate-cover} divides $2$.
+
+\begin{lemma}\label{lem:tate-roots}
+On the entire preimage in $E_Q^{\mathrm{an}}$ of the annulus $D_m < v(x) < 2 D_m$ under the composite morphism \eqref{eq:tate-cover}, the coordinate $x$ admits an analytic $m$-th root.
+\end{lemma}
+
+\begin{proof}
+Putting $A_u = \{u : D_m < v(u) < 2 D_m\}$ and $h(u) = x(u)/u - 1$, for $a = v(u) \in (D_m, 2 D_m)$ we estimate $v(h(u))$ term by term in \eqref{eq:tate-x}. At $j = 0$, dividing by $u$ gives $(1 - u)^{-2} = 1 + O(u)$, whose error has valuation at least $a$. For $j < 0$, we use $z/(1 - z)^2 = z^{-1}/(1 - z^{-1})^2$ to bound each term $Q^j u / (1 - Q^j u)^2$ below by valuation $|j| L_Q - a$, which is at least $L_Q - 2a$ after we divide by $u$. For $j > 0$ and the constant sum, every term has valuation at least $L_Q$. After we divide by $u$, we therefore have valuation at least $L_Q - a$. Since $D_m < a < 2 D_m$ and $L_Q > 6 D_m$, we conclude that
+\begin{equation}\label{eq:tate-err}
+v(h(u)) \ge \min(a, L_Q - 2a, L_Q - a) > D_m.
+\end{equation}
+
+On $A_u$, we verify next that $x$ maps $A_u$ analytically isomorphically onto $A_x = \{D_m < v(x) < 2 D_m\}$. Given $x_0 \in A_x$, we rewrite $x(u) = x_0$ as
+\[
+u = \frac{x_0}{1 + h(u)}.
+\]
+On the disk $|u/x_0 - 1| \le p^{-D_m}$, every Laurent monomial in $h$ has norm at most $p^{-D_m}$ on the circle, and raising a norm-$1$ unit to an integer power is nonexpanding there. Hence we deduce that $u \mapsto x_0 / (1 + h(u))$ is a strict contraction in relative distance. Iterating from $x_0$, we obtain an analytic inverse that converges uniformly on closed subannuli, and we check that every solution in $A_u$ lies inside that contraction disk. Under inversion $u \mapsto Q/u$, we obtain a disjoint second copy $A'_u = \{L_Q - 2 D_m < v(u) < L_Q - D_m\}$ that maps isomorphically onto $A_x$. Since a finite flat algebra of rank $2$ that admits two disjoint sections splits completely, we conclude that $A_u \sqcup A'_u$ is all of $x^{-1}(A_x)$.
+
+To pull $A_u$ back along $[m]$, we take a uniformizing parameter $w$ on $\mathbb{G}_m^{\mathrm{an}}$ with $u = w^m Q^{-j}$ and $0 \le v(w) < L_Q$, and we form the $m$ annuli
+\begin{equation}\label{eq:tate-annuli}
+\frac{j L_Q + D_m}{m} < v(w) < \frac{j L_Q + 2 D_m}{m}, \qquad 0 \le j < m.
+\end{equation}
+Since $D_m > 0$ and $L_Q > 6 D_m$, we check that these $m$ intervals are pairwise disjoint inside $(0, L_Q)$. By \cite[Remark~4.24]{BPR}, we embed the annuli \eqref{eq:tate-annuli} injectively into $\mathbb{G}_m^{\mathrm{an}}/Q^{\mathbb{Z}} \simeq E_Q^{\mathrm{an}}$. By the coordinate formulas in \cite[Theorem~2.9]{FY} and \cite[\S5A]{HM}, via $u = w^m Q^{-j}$ we map each of these $m$ annuli onto $A_u$ as a finite \'etale cover of degree $m$ that is pairwise distinct on every classical fibre over $C_p$. Since $[m]$ is finite \'etale of degree $m^2$, these $m$ pairwise disjoint covers of degree $m$ exhaust $[m]^{-1}(A_u)$. On the $j$-th annulus in \eqref{eq:tate-annuli}, we fix a constant $m$-th root $Q^{1/m} \in C_p^\times$ and define an analytic $m$-th root of $x(u) = u(1 + h(u))$ by
+\[
+w Q^{-j/m} \exp\bigl(m^{-1} \log(1 + h(u))\bigr).
+\]
+By \eqref{eq:tate-err}, we have $v(h(u)) > D_m > v(m) + 1/(p - 1)$. Hence we check that this exponential series converges uniformly even when $p \mid m$. For $A'_u$, we apply inversion on the source elliptic curve (which commutes with $[m]$) to obtain the same analytic $m$-th roots on $[m]^{-1}(A'_u)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:completion} and Theorem~C]
+For any finite connected normal cover $R \to X_{\bar{F}}$ inside $\Omega$ with branch disks $D_b$ and parameters $t_b$ from Appendix~A, at each branch point $b$ we choose a common multiple $m_b$ of the horizontal ramification indices above $b$. Applying Lemma~\ref{lem:tate-roots} with $m = m_b$, we pull \eqref{eq:tate-cover} back along $x = t_b / \beta_b$, where we choose $\beta_b \in \bar{F}^\times$ of large enough valuation that the pulled-back collar $D_{m_b} < v(t_b/\beta_b) < 2 D_{m_b}$ lies strictly inside $D_b$. Taking a normalized connected component of the fibre product across all branch points, we obtain a smooth proper connected cover $V \to X_{\bar{F}}$ over $\bar{F}$ on which $t_b$ admits an analytic $m_b$-th root on the full preimage of that collar over $C_p$ (obtained by multiplying the root of $t_b/\beta_b$ by a constant $m_b$-th root of $\beta_b$).
+
+By the local horizontal base-change rule in Appendix~E, we note that every horizontal ramification index of $V \to X_{\bar{F}}$ divides $2$, and the same is true for the finite \'etale cover $V' \to V$ from Lemma~\ref{lem:collar-patching}. By Proposition~\ref{prop:index-dividing-two}, we have $\bar{F}(V') \subset H_{\mathrm{cl}}$, so when we apply Lemma~\ref{lem:collar-patching} to our normal cover $R$ we obtain $\bar{F}(R) \subset H_{\mathrm{cl}}$. Since normal finite covers $R \to X_{\bar{F}}$ exhaust $\Omega$, we conclude that $\Omega \subset H_{\mathrm{cl}}$. Thus we have proved Proposition~\ref{prop:completion}, hence Theorem~C, and completed Theorems~A and~B.
+\end{proof}
+
+\section{Auxiliary global proofs}
+
+In this appendix, we give the proofs of Lemma~\ref{lem:trace-zero-persists}, Proposition~\ref{prop:dim-estimate}, and Lemma~\ref{lem:smooth-arc}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:trace-zero-persists}]
+Suppose that we have a nonzero homomorphism from a constant abelian variety over such a cover. By finite presentation, separability, and constructibility, we spread it out to a family over a finitely generated $\bar{k}$-algebra of constants. Shrinking the parameter space, we arrange that the source abelian variety extends over the constants, the cover is finite and generically \'etale of positive degree on every fibre over the constants (finite \'etale on a dense open meeting every fibre), and the homomorphism has nonzero differential somewhere on every fibre over the constants. Specializing to a closed point of the parameter space over $\bar{k}$, we contradict the maximality of $J_0$ over $\overline{k(B)}$. See \cite[\S\S6--7]{Co} for the trace and finite generation.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:dim-estimate}]
+Since the cover killing the component group is finite and our chosen component dominates $Z$, we lift the centre without losing Zariski density of the formal arc. As the stabilizer of a line in an algebraic representation, we embed $G$ inside the general linear group: we take a finite-dimensional translation-stable space of regular functions on $\mathrm{GL}$ that contains generators of the ideal of $G$, intersect it with that ideal, and take the top exterior power. By Deligne's regular singular Riemann--Hilbert equivalence \cite{De70} (recalled in \cite[\S1]{DLLZ}), we obtain an algebraic transported line subbundle, and from the frames that send the initial line to this subbundle we form an algebraic principal $G$-bundle $P$ with connection form $\omega$, which reads $\omega = g^{-1} dg$ in local analytic flat trivializations. By formal uniqueness for the connection on the line, we deduce that our horizontal frame arc lies in $P$.
+
+Restricting $\omega$ to $W^\circ$, on the open set where the image of $TW^\circ$ under $\omega$ has constant rank we obtain a rational map from $W^\circ$ to a Grassmannian of subspaces of $\mathfrak{g}$. At the generic point of the arc, we contract inside $\Omega^2_{W^\circ} \otimes_{\mathcal{O}(W^\circ)} \mathbb{C}((t))$ against
+\[
+\partial_{\hat{\gamma}} = \frac{d}{dt} \circ \hat{\gamma}^* : \mathcal{O}(W^\circ) \longrightarrow \mathbb{C}((t)).
+\]
+That contraction kills $\omega$, and by Maurer--Cartan it kills $d\omega$ as well. Explicitly, for any rational row $\lambda$ annihilating the image subspace, we differentiate $\lambda \omega = 0$ on $W^\circ$ and contract against $\partial_{\hat{\gamma}}$ to obtain $\lambda' \omega = 0$ over $\mathbb{C}((t))$ (since evaluating K\"ahler differentials against the formal derivative works for any formal arc). If we choose annihilator rows that carry an identity pivot block, their derivatives are annihilator rows with zero pivot entries. Hence we deduce that they vanish. Since the constants of $\frac{d}{dt}$ on $\mathbb{C}((t))$ are $\mathbb{C}$, by Zariski density we conclude that the image subspace is a constant subspace $\mathfrak{h} \subset \mathfrak{g}$, and applying Maurer--Cartan to constant annihilators we obtain $[\mathfrak{h}, \mathfrak{h}] \subset \mathfrak{h}$.
+
+For the Zariski closure $H' \subset G$ of the connected analytic subgroup with Lie algebra $\mathfrak{h}$, on the constant-rank open of $W^\circ$ we check that the composite $W^\circ \to P \to P/H'$ is horizontal, since the group coordinate modulo right $H'$ has zero differential in a flat chart. Choosing an irreducible generically finite slice of that open dominating $Z$, such as the closure of a closed point of its generic fibre, after shrinking $Z$ we obtain a finite \'etale cover carrying a horizontal section of $P/H'$, so its monodromy lies in a conjugate of $H'$. Since deleting a proper algebraic subset of a smooth variety surjects on fundamental groups, we deduce that this cover has finite index in $\pi_1(Z)$, and by connectedness of $G$ we obtain $H' = G$. The algebraic stabilizer of $\mathfrak{h}$ under the adjoint action contains the analytic subgroup and hence all of $G$, so we know that $\mathfrak{h}$ is an ideal of $\mathfrak{g}$. Since the adjoint action on $\mathfrak{g}/\mathfrak{h}$ is trivial on that subgroup and hence on $G$, we have $[\mathfrak{g}, \mathfrak{g}] \subset \mathfrak{h}$. By hypothesis $\mathfrak{g}$ is perfect, so we have $\mathfrak{h} = \mathfrak{g}$. Since the derivative of the arc is nonzero at the generic point and lies in $\ker(\omega|_{W^\circ})$, we conclude that $\dim W \ge 1 + \dim \mathfrak{g} = 1 + \dim G$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:smooth-arc}]
+On rational points, we show that the common zero set of finitely many $F$-analytic functions on a smooth surface over $F$ is covered by countably many smooth analytic patches contained in it. Where all functions vanish locally, we take open patches. At any other common zero, we choose a function with nonzero germ of finite order $m \ge 1$; since $\operatorname{char} F = 0$, we find some partial derivative of order $m - 1$ that vanishes at that point with nonzero gradient there. For each possible partial derivative, we cover the smooth locus of its zero set by countably many implicit-function curve charts. Restricting our original equations to each curve chart, we find that they either vanish on an open subarc or have isolated common zeros (a countable set), and we do not need the chosen derivative to vanish at nearby solutions. On any curve patch, the projection to $B$ is either locally constant or has nonzero derivative outside isolated points. Since locally constant patches and isolated points contribute at most countably many base values, we find a split point $y_b$ on a remaining patch; if that patch is open in the surface, we take a subarc transverse to the fibres.
+\end{proof}
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{ABBR}
+
+\bibitem[ABBR]{ABBR}
+O.~Amini, M.~Baker, E.~Brugall\'e, and J.~Rabinoff, \emph{Lifting harmonic morphisms~I. Metrized complexes and Berkovich skeleta}, Res.\ Math.\ Sci.~\textbf{2} (2015), Art.~7.
+
+\bibitem[BPR]{BPR}
+M.~Baker, S.~Payne, and J.~Rabinoff, \emph{On the structure of non-archimedean analytic curves}, Contemp.\ Math.~\textbf{605} (2013), 93--121.
+
+\bibitem[BGN]{BGN}
+M.~\'A.~Barja, V.~Gonz\'alez-Alonso, and J.~C.~Naranjo, \emph{Xiao's conjecture for general fibred surfaces}, J.~Reine Angew.\ Math.~\textbf{739} (2018), 297--308.
+
+\bibitem[BS]{BS}
+L.~A.~Betts and J.~Stix, \emph{Galois sections and $p$-adic period mappings}, Ann.\ of Math.\ (2)~\textbf{201} (2025), no.~1, 79--166 (numbering follows arXiv:2204.13674v1).
+
+\bibitem[BMS]{BMS}
+B.~Bhatt, M.~Morrow, and P.~Scholze, \emph{Integral $p$-adic Hodge theory}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.~\textbf{128} (2018), 219--397.
+
+\bibitem[BCFN]{BCFN}
+D.~Bl\'azquez-Sanz, G.~Casale, J.~Freitag, and J.~Nagloo, \emph{A differential approach to Ax--Schanuel,~I}, arXiv:2102.03384, to appear in Ann.\ of Math.
+
+\bibitem[Br]{Br}
+G.~Bresciani, \emph{On the section conjecture over fields of finite type}, Math.\ Nachr.~\textbf{298} (2025), 3476--3493.
+
+\bibitem[CO]{CO}
+C.-L.~Chai and F.~Oort, \emph{Moduli of abelian varieties and $p$-divisible groups}, Clay Math.\ Proc.~\textbf{8} (2009), 441--536.
+
+\bibitem[Co]{Co}
+B.~Conrad, \emph{Chow's $K/k$-image and $K/k$-trace, and the Lang--N\'eron theorem}, Enseign.\ Math.\ (2)~\textbf{52} (2006), 37--108.
+
+\bibitem[De70]{De70}
+P.~Deligne, \emph{\'Equations diff\'erentielles \`a points singuliers r\'eguliers}, Lecture Notes in Math.~\textbf{163}, Springer, 1970.
+
+\bibitem[D]{D}
+P.~Deligne, \emph{Th\'eorie de Hodge~II}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.~\textbf{40} (1971), 5--57.
+
+\bibitem[DM]{DM}
+P.~Deligne and D.~Mumford, \emph{The irreducibility of the space of curves of given genus}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.~\textbf{36} (1969), 75--109.
+
+\bibitem[DLLZ]{DLLZ}
+H.~Diao, K.-W.~Lan, R.~Liu, and X.~Zhu, \emph{Logarithmic Riemann--Hilbert correspondences for rigid varieties}, J.~Amer.\ Math.\ Soc.~\textbf{36} (2023), 483--562.
+
+\bibitem[FY]{FY}
+K.~Fukuda and S.~Yoshikawa, \emph{The 12th roots of the discriminant of an elliptic curve and the torsion points}, Int.\ J.\ Number Theory~\textbf{13} (2017), 1037--1060.
+
+\bibitem[GH]{GH}
+Z.~Gao and P.~Habegger, \emph{Heights in families of abelian varieties and the Geometric Bogomolov Conjecture}, Ann.\ of Math.\ (2)~\textbf{189} (2019), 527--604.
+
+\bibitem[Gr65]{Gr65}
+H.~Grauert, \emph{Mordells Vermutung \"uber rationale Punkte auf algebraischen Kurven und Funktionenk\"orper}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.~\textbf{25} (1965), 131--149.
+
+\bibitem[Gr]{Gr}
+A.~Grothendieck, \emph{Brief an G.~Faltings} (27 June 1983), in \emph{Geometric Galois Actions,~1: Around Grothendieck's Esquisse d'un Programme}, London Math.\ Soc.\ Lecture Note Ser.~\textbf{242}, Cambridge Univ.\ Press, 1997, pp.~49--58 (English translation pp.~285--293).
+
+\bibitem[SGA]{SGA}
+A.~Grothendieck, \emph{Rev\^etements \'etales et groupe fondamental} (SGA~1, with M.~Raynaud), Documents Math\'ematiques~\textbf{3}, Soci\'et\'e Math\'ematique de France, 2003.
+
+\bibitem[HM]{HM}
+S.~Herrero, R.~Menares, and J.~Rivera-Letelier, \emph{$p$-adic distribution of CM points and Hecke orbits~I. Convergence towards the Gauss point}, Algebra Number Theory~\textbf{14} (2020), 1239--1290.
+
+\bibitem[Ko]{Ko}
+J.~Koenigsmann, \emph{On the ``section conjecture'' in anabelian geometry}, J.~Reine Angew.\ Math.~\textbf{588} (2005), 221--235 (numbering follows arXiv:math/0305226).
+
+\bibitem[LZ]{LZ}
+R.~Liu and X.~Zhu, \emph{Rigidity and a Riemann--Hilbert correspondence for $p$-adic local systems}, Invent.\ Math.~\textbf{207} (2017), 291--343.
+
+\bibitem[Mi]{Mi}
+J.~S.~Milne, \emph{Jacobian varieties}, in \emph{Arithmetic Geometry}, Springer, 1986, pp.~167--212.
+
+\bibitem[MT]{MT}
+S.~Mochizuki and S.~Tsujimura, \emph{Resolution of nonsingularities, point-theoreticity, and metric-admissibility for $p$-adic hyperbolic curves}, unpublished manuscript, RIMS Preprint~1974, revision of 30 March 2024.
+
+\bibitem[OAI26]{Local}
+OpenAI, \emph{The $p$-adic section conjecture}, unpublished manuscript, 6 October 2026.
+
+\bibitem[Po]{Po}
+J.~Poineau, \emph{Raccord sur les espaces de Berkovich}, Algebra Number Theory~\textbf{4} (2010), 297--334.
+
+\bibitem[PS]{PS}
+F.~Pop and J.~Stix, \emph{Arithmetic in the fundamental group of a $p$-adic curve. On the $p$-adic section conjecture for curves}, J.~Reine Angew.\ Math.~\textbf{725} (2017), 1--40 (numbering follows arXiv:1111.1354v1).
+
+\bibitem[Ra]{Ra}
+M.~Raynaud, \emph{Sections des fibr\'es vectoriels sur une courbe}, Bull.\ Soc.\ Math.\ France~\textbf{110} (1982), 103--125.
+
+\bibitem[Sa16]{Sa16}
+M.~Sa\"idi, \emph{On the section conjecture over function fields and finitely generated fields}, Publ.\ Res.\ Inst.\ Math.\ Sci.~\textbf{52} (2016), no.~3, 335--357.
+
+\bibitem[ST]{ST}
+M.~Sa\"idi and M.~Tyler, \emph{On the birational section conjecture over finitely generated fields}, Algebra Number Theory~\textbf{15} (2021), no.~2, 435--460.
+
+\bibitem[Sa]{Sa}
+P.~Samuel, \emph{Compl\'ements \`a un article de Hans Grauert sur la conjecture de Mordell}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.~\textbf{29} (1966), 55--62.
+
+\bibitem[Se]{Se}
+J.-P.~Serre, \emph{Topics in Galois Theory}, second edition, A~K~Peters, 2008.
+
+\bibitem[St]{St}
+J.~Stix, \emph{Rational Points and Arithmetic of Fundamental Groups: Evidence for the Section Conjecture}, Lecture Notes in Math.~\textbf{2054}, Springer, 2013.
+
+\bibitem[Ta]{Ta}
+A.~Tamagawa, \emph{Resolution of nonsingularities of families of curves}, Publ.\ Res.\ Inst.\ Math.\ Sci.~\textbf{40} (2004), 1291--1336.
+
+\bibitem[T]{T}
+J.~Tate, \emph{$p$-divisible groups}, in \emph{Proceedings of a Conference on Local Fields}, Springer, 1967, pp.~158--183.
+
+\bibitem[Te]{Te}
+M.~Temkin, \emph{Introduction to Berkovich analytic spaces}, in \emph{Berkovich Spaces and Applications}, Springer, 2015, pp.~3--66.
+
+\bibitem[Xi]{Xi}
+G.~Xiao, \emph{Fibered algebraic surfaces with low slope}, Math.\ Ann.~\textbf{276} (1987), 449--466.
+
+\bibitem[Za]{Za}
+Y.~G.~Zarhin, \emph{Endomorphisms of abelian varieties, cyclotomic extensions and Lie algebras}, Mat.\ Sb.~\textbf{201} (2010), no.~12, 93--102.
+
+\end{thebibliography}
+
+\end{document}
