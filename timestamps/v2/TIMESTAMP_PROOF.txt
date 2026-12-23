@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-23 09:11:50 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: e52d7a49b800e12bb5f49a0d8bc94be3936e64679c04dd3866939ad55fa6073d
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-23 09:11:48 UTC (signed by DigiCert, serial 0x39F2C8A9FE13C84FF8C7FD6DDC9485D9; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-23 09:11 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981298 at 2026-12-23 09:35:11 UTC (block hash 000000000000000000007dd510d7f706ffce3eb02afa7a57a19a3b3204e8e8fd; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 e52d7a49b800e12bb5f49a0d8bc94be3936e64679c04dd3866939ad55fa6073d) at 2026-12-23 09:11:48 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): grothendieck_sc_nonisotrivial_v2_frozen.pdf.tsr certifies grothendieck_sc_nonisotrivial_v2_frozen.pdf (SHA-256 3a066b42f0ee6e197c7870cb2b5b3e087051efd5c82842f651df7bfd93986434) at 2026-12-23 09:11:48 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 e52d7a49b800e12bb5f49a0d8bc94be3936e64679c04dd3866939ad55fa6073d) — Pending Bitcoin confirmation — submitted 2026-12-23 09:11 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): grothendieck_sc_nonisotrivial_v2_frozen.pdf.ots certifies grothendieck_sc_nonisotrivial_v2_frozen.pdf (SHA-256 3a066b42f0ee6e197c7870cb2b5b3e087051efd5c82842f651df7bfd93986434) — Pending Bitcoin confirmation — submitted 2026-12-23 09:11 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 e52d7a49b800e12bb5f49a0d8bc94be3936e64679c04dd3866939ad55fa6073d) — Confirmed in Bitcoin block #981298 at 2026-12-23 09:35:11 UTC (block 000000000000000000007dd510d7f706ffce3eb02afa7a57a19a3b3204e8e8fd).
+- OpenTimestamps (.ots): grothendieck_sc_nonisotrivial_v2_frozen.pdf.ots certifies grothendieck_sc_nonisotrivial_v2_frozen.pdf (SHA-256 3a066b42f0ee6e197c7870cb2b5b3e087051efd5c82842f651df7bfd93986434) — Confirmed in Bitcoin block #981298 at 2026-12-23 09:35:11 UTC (block 000000000000000000007dd510d7f706ffce3eb02afa7a57a19a3b3204e8e8fd).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
