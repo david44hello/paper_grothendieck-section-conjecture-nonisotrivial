@@ -1,10 +1,13 @@
 # Grothendieck's Section Conjecture Holds for Non-Isotrivial Curves
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.18` (December 16, 2026)  
-**Preprint:** [Hexagon `2612.03031`](https://hexagonmath.org/2612.03031) · [Zenodo Concept DOI `10.5281/zenodo.25303974`](https://doi.org/10.5281/zenodo.25303974) (`v1.18`: [10.5281/zenodo.25303975](https://doi.org/10.5281/zenodo.25303975))
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/YKDKO.MMTNM  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25558845  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25303974  
+**Hexagon:** https://hexagonmath.org/2612.03031  
 
-This repository contains the frozen manuscript (`v1.18`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Grothendieck's Section Conjecture Holds for Non-Isotrivial Curves*.
+This repository contains the frozen manuscript (`v2`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Grothendieck's Section Conjecture Holds for Non-Isotrivial Curves*.
 
 ## Summary
 
@@ -14,25 +17,14 @@ We prove Grothendieck's section conjecture for every smooth projective geometric
 
 | Path | Description |
 | --- | --- |
-| `paper/grothendieck_sc_nonisotrivial_v1.18.pdf` | Frozen `v1.18` manuscript PDF (32 pages) |
-| `paper/grothendieck_sc_nonisotrivial.tex` | Public LaTeX source for `v1.18` (with `paper/figures/*.pdf`) |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization companion (`44` unconditional elementary steps, `0` custom axioms) |
+| `paper/grothendieck_sc_nonisotrivial_v2.pdf` | Frozen `v2` manuscript PDF |
+| `paper/grothendieck_sc_nonisotrivial_v2.tex` | Public LaTeX source for `v2` (with `paper/figures/*.pdf`) |
+| `lean/` | Pure-Mathlib Lean 4 formalization companion (pinned at tag [`v1.18`](https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v1.18/lean)) |
 | `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, repository metadata, and frozen Lean statement digest |
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Verified declarations (`44` unconditional `PROVED` / `0` `PROVED GIVEN`, `0` custom axioms):** Selected elementary steps of the proofs in Sections 2–3, 5–9, and Appendices A–F (the numerical bounds and field-intersection step behind separation by a varying quotient, weight and local injectivity arguments, perfectness and Baer-difference steps, two-prime vanishing and patching of Kummer classes, Sah's argument and descent to a point section, and valuation, genus, and annulus computations of the local argument), checked in Lean 4 (`v4.35.0`) with `lake comparator` using `nanoda 0.4.32`.
-- **Scope boundary:** Lean's library does not yet contain étale fundamental groups, `p`-adic Hodge theory, or Berkovich curves, so Theorems A, B, and C themselves are not formalized.
-
-See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/AUDIT.md`](lean/AUDIT.md) for the complete statement map and verification details.
-
-## How to Verify
-
-```bash
-cd lean
-bash scripts/check.sh
-```
+Lean 4 source: https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v1.18/lean (checked with `lake comparator` using `nanoda` 0.4.32). All 44 checked statements (standalone algebraic, group-theoretic, linear-algebraic, and numerical steps under their displayed hypotheses supporting Sections 2–3, 5–9, and Appendices A–F: the cover-genus and degree inequalities and field-intersection descent of Section 2, Frobenius weight mismatch and local Kummer injectivity of Section 3, dimension contradiction and Lie-algebra perfectness of Section 5, Baer difference and divisible-element vanishing of Section 6, simultaneous two-prime vanishing and coprime homomorphism triviality of Section 7, Sah's cocycle argument, congruence filtration, Frattini generation, integral Kummer patching, and profinite section descent of Section 8, branch-point separability of Section 9, and the value-group, Kummer cover genus, Raynaud prime, rank count, projector, Frobenius-fixed lift, Artin–Schreier genus, irrational-radius, and Tate-curve annulus steps of Appendices A–F) are proved unconditionally using only Lean's three standard axioms. Theorems A, B, and C, étale fundamental groups, p-adic Hodge theory, and Berkovich curves are not formalized as stated.
 
 ## License
 

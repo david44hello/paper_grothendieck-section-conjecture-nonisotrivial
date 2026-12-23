@@ -36,20 +36,30 @@
 
 \makeatletter
 \g@addto@macro\@setauthors{%
-  \begin{center}\vspace{0.4\baselineskip}
-  \footnotesize First version: December 16, 2026. This version: December 16, 2026.
+  \begin{center}\vspace{0.1\baselineskip}
+  \footnotesize \href{https://doi.org/10.5281/zenodo.25303975}{December 16, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/YKDKO.MMTNM}{mathpreprints.org/YKDKO.MMTNM}
   \end{center}%
 }
 \makeatother
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-We prove Grothendieck's section conjecture for every smooth projective geometrically connected non-isotrivial curve of genus at least two over every finitely generated field of characteristic zero. For any such curve, we show that its rational points are in bijection with the conjugacy classes of continuous sections of its arithmetic \'etale fundamental group. We assume no birational lifting hypothesis, local point condition, rational base point, or finiteness of Tate--Shafarevich groups. Over all finitely generated fields of characteristic zero with positive transcendence degree, we also prove the birational section conjecture in every genus, constant curves included. To supply the local input for our global proofs, we include a self-contained proof of the $p$-adic section conjecture for odd primes $p$ from published results alone, following the disk-replacement strategy of an earlier unpublished manuscript. Elementary steps of the proofs are verified in Lean~4.\footnotemark[1]
+We prove Grothendieck's section conjecture for every smooth projective geometrically connected non-isotrivial curve of genus at least two over every finitely generated field of characteristic zero. For any such curve, we show that its rational points are in bijection with the conjugacy classes of continuous sections of its arithmetic \'etale fundamental group. We assume no birational lifting hypothesis, local point condition, rational base point, or finiteness of Tate--Shafarevich groups. Over all finitely generated fields of characteristic zero with positive transcendence degree, we also prove the birational section conjecture in every genus, constant curves included. To supply the local input for our global proofs, we include a self-contained proof of the $p$-adic section conjecture for odd primes $p$ from published results alone, following the disk-replacement strategy of an earlier unpublished manuscript.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{Lean's library does not yet contain \'etale fundamental groups, $p$-adic Hodge theory, or Berkovich curves, so Theorems~A, B, and~C themselves are not formalized; we verify selected elementary steps of their proofs in Sections~2--3, 5--9, and Appendices~A--F (the numerical bounds and the field-intersection step behind the separation by a varying quotient, the weight and local injectivity arguments, the perfectness and Baer-difference steps, the two-prime vanishing and the patching of Kummer classes, Sah's argument and the descent to a point section, and the valuation, genus, and annulus computations of the local argument) in Lean~4, with no assumption beyond their stated hypotheses, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v1.18/lean}}\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{6.1}{7.1}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-16, 19:05 UTC} --- v1.18: \href{https://doi.org/10.5281/zenodo.25303975}{doi:10.5281/zenodo.25303975} (latest \href{https://doi.org/10.5281/zenodo.25303974}{25303974}) $\cdot$ \href{https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v1.18}{GitHub v1.18} $\cdot$ \href{https://hexagonmath.org/2612.03031}{Hexagon 2612.03031}
+\item \textbf{2026-12-23, 09:10 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25558845}{doi:10.5281/zenodo.25558845} $\cdot$ \href{https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_grothendieck-section-conjecture-nonisotrivial/tree/v1.18/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). All 44 checked statements (standalone algebraic, group-theoretic, linear-algebraic, and numerical steps under their displayed hypotheses supporting Sections~2--3, 5--9, and~Appendices~A--F: the cover-genus and degree inequalities and field-intersection descent of~Section~2, Frobenius weight mismatch and local Kummer injectivity of~Section~3, dimension contradiction and Lie-algebra perfectness of~Section~5, Baer difference and divisible-element vanishing of~Section~6, simultaneous two-prime vanishing and coprime homomorphism triviality of~Section~7, Sah's cocycle argument, congruence filtration, Frattini generation, integral Kummer patching, and profinite section descent of~Section~8, branch-point separability of~Section~9, and the value-group, Kummer cover genus, Raynaud prime, rank count, projector, Frobenius-fixed lift, Artin--Schreier genus, irrational-radius, and Tate-curve annulus steps of~Appendices~A--F) are proved unconditionally using only Lean's three standard axioms. Theorems~A, B, and~C, \'etale fundamental groups, $p$-adic Hodge theory, and Berkovich curves are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 
@@ -889,7 +899,7 @@ On rational points, we show that the common zero set of finitely many $F$-analyt
 
 \section*{Acknowledgments}
 
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{ABBR}
 
